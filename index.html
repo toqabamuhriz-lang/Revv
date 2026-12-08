@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revv – Charging Station Locator and Booking System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8;--surface:#fff;--sunk:#f0f2f5;--line:#e5e8ec;--line2:#eef0f3;
+  --ink:#151b23;--ink2:#4a5563;--ink3:#8a94a3;
+  --brand:#1e5eff;--brand6:#164ce0;--brand7:#1238b0;--brand1:#ebf1ff;--brand2:#cfdcff;--green:#0f8a5f;--green1:#e4f5ec;--cyan:#06b6d4;
+  --amber:#c27a0e;--amber1:#fdf3e1;--amber3:#f2c46d;
+  --blue:#0e7490;--blue1:#dff5fa;--blue3:#7dd3e6;
+  --red:#cf3f33;--red1:#fdecea;
+  --gray1:#eef0f3;
+  --sh1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --sh2:0 12px 32px -12px rgba(16,24,40,.22),0 2px 6px rgba(16,24,40,.05);
+  --r:14px;--r2:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+h2{font-size:19px;font-weight:700;letter-spacing:-.2px}
+h3{font-size:15.5px;font-weight:700}
+.ic{display:block;flex:none}
+.muted{color:var(--ink2)}.faint{color:var(--ink3)}.sm{font-size:13.5px}.xs{font-size:12.5px}
+:focus-visible{outline:3px solid #9db8ff;outline-offset:2px}
+.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.stack>*+*{margin-top:14px}
+.hide{display:none!important}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;color:var(--ink);box-shadow:var(--sh1);transition:background .15s,border-color .15s,transform .05s;white-space:nowrap}
+.btn:hover{background:#fafbfc;border-color:#d5dae1}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand6);border-color:var(--brand6)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{color:var(--red);border-color:#f2cdc9}
+.btn.danger:hover{background:var(--red1)}
+.btn.ghost{border-color:transparent;background:none;box-shadow:none;padding:0 10px}
+.btn.ghost:hover{background:var(--gray1)}
+.btn.lg{height:48px;font-size:15px;padding:0 22px;border-radius:12px}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn.icon{width:40px;padding:0}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.link{border:0;background:none;padding:0;color:var(--brand6);font-weight:700}
+/* forms */
+label.f{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+.in{display:block;width:100%;height:44px;margin-top:6px;border:1px solid #d9dee5;border-radius:var(--r2);padding:0 13px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.in:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(30,94,255,.14)}
+.in.err{border-color:var(--red);box-shadow:0 0 0 4px rgba(207,63,51,.1)}
+select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234a5563' stroke-width='1.8'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.hint{font-size:12.5px;color:var(--ink3);margin-top:5px;font-weight:500}
+.ferr{font-size:12.5px;color:var(--red);margin-top:5px;font-weight:600}
+.searchbox{position:relative}
+.searchbox .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.searchbox .in{padding-left:40px;margin:0}
+.chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13.5px;color:var(--ink2);white-space:nowrap}
+.chip:hover{border-color:#cbd2da}
+.chip.on{background:var(--brand1);border-color:var(--brand);color:var(--brand7)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:none;height:32px;padding:0 14px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
+.switch{position:relative;width:40px;height:23px;border-radius:999px;border:0;background:#cfd5dd;transition:background .2s;flex:none;padding:0}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.switch.on{background:var(--brand)}
+.switch.on:after{transform:translateX(17px)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+/* cards + badges */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh1)}
+.pad{padding:20px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+.b-green{background:var(--green1);color:var(--green)}.b-amber{background:var(--amber1);color:var(--amber)}.b-blue{background:var(--blue1);color:var(--blue)}.b-red{background:var(--red1);color:var(--red)}.b-gray{background:var(--gray1);color:var(--ink2)}
+.pulse i{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,99,201,.5)}70%{box-shadow:0 0 0 7px rgba(37,99,201,0)}100%{box-shadow:0 0 0 0 rgba(37,99,201,0)}}
+.tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:7px;background:var(--sunk);font-size:12.5px;font-weight:700;color:var(--ink2)}
+.banner{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:14px}
+.banner .ic{margin-top:2px}
+.banner.err{background:var(--red1);color:#8f2a21}.banner.info{background:var(--brand1);color:#0a5a45}.banner.warn{background:var(--amber1);color:#7c4d07}.banner.blue{background:var(--blue1);color:#1d4c9b}
+/* driver top bar */
+.top{position:sticky;top:0;z-index:40;height:64px;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--line)}
+.top .in-top{height:100%;display:flex;align-items:center;gap:26px;padding:0 24px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.4px;border:0;background:none;padding:0;color:var(--ink)}
+.tabs-top{display:flex;gap:4px;flex:1}
+.tabs-top button{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:0;background:none;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink2)}
+.tabs-top button:hover{background:var(--sunk);color:var(--ink)}
+.tabs-top button.on{background:var(--brand1);color:var(--brand7)}
+.iconbtn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+.iconbtn:hover{background:var(--sunk)}
+.dot{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#38c8f5,#1e5eff);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;border:0}
+.avatar.lg{width:64px;height:64px;font-size:22px}
+.pop{position:absolute;top:58px;right:20px;width:380px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh2);z-index:60;overflow:hidden;animation:drop .14s ease-out}
+.pop.menu{width:250px}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.pop .note{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.pop .note:last-child{border-bottom:0}
+.pop .note.new{background:#f5f8ff}
+.pop .note .ni{width:32px;height:32px;border-radius:50%;background:var(--brand1);color:var(--brand7);display:grid;place-items:center;flex:none}
+.pop .mi{display:flex;align-items:center;gap:10px;width:100%;padding:11px 16px;border:0;background:none;font-weight:600;text-align:left}
+.pop .mi:hover{background:var(--sunk)}
+.bottomnav{display:none}
+/* finder */
+.finder{display:grid;grid-template-columns:minmax(380px,42fr) 58fr;height:calc(100vh - 64px);transition:grid-template-columns .3s}
+.side{background:#fff;border-right:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
+.side .sh{padding:20px 20px 14px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fpanel{margin-top:14px;padding:14px;border-radius:12px;background:var(--sunk)}
+.fpanel .rv{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.scard{display:block;width:100%;text-align:left;padding:16px 20px;border:0;border-bottom:1px solid var(--line2);background:#fff;transition:background .12s}
+.scard:hover,.scard.hl{background:#f6f8ff}
+.scard h3{font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink2);margin-top:4px}
+.meta .ic{color:var(--ink3)}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.from{text-align:right;flex:none}
+.from b{display:block;font-size:16px}
+.from span{font-size:12px;color:var(--ink3)}
+.mapwrap{position:relative;overflow:hidden;background:#eef0f2;touch-action:none}
+.mapwrap svg{width:100%;height:100%;display:block;cursor:grab}
+.mapwrap svg.drag{cursor:grabbing}
+.mapctl{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:7px}
+.mapctl .grp{background:#fff;border-radius:10px;box-shadow:var(--sh2);overflow:hidden;display:flex;flex-direction:column}
+.mapctl button{width:34px;height:34px;border:0;background:#fff;display:grid;place-items:center;color:var(--ink)}
+.mapctl button:hover{background:var(--sunk)}
+.mapctl .grp button+button{border-top:1px solid var(--line2)}
+.maplegend{position:absolute;left:18px;bottom:18px;background:#fff;border-radius:12px;box-shadow:var(--sh2);padding:10px 14px;display:flex;gap:14px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.maplegend span{display:flex;align-items:center;gap:6px}
+.maplegend i{width:10px;height:10px;border-radius:50%;display:block}
+.pin{cursor:pointer;transition:opacity .15s}
+.pin .pb{transition:transform .15s}
+.pin:hover .pb,.pin.hl .pb{transform:scale(1.12)}
+.pin.dim{opacity:.35}
+.me-ring{animation:ring 2s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes ring{0%{opacity:.6;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+.dhead{padding:18px 20px;border-bottom:1px solid var(--line2)}
+.sstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.sstats div{background:var(--sunk);border-radius:12px;padding:10px 12px}
+.sstats b{display:block;font-size:17px}
+.sstats span{font-size:12px;color:var(--ink2);font-weight:600}
+.charger{padding:16px 20px;border-bottom:1px solid var(--line2)}
+.charger.off{opacity:.6}
+.plugic{width:44px;height:44px;border-radius:12px;background:var(--brand1);color:var(--brand7);display:grid;place-items:center;flex:none}
+.charger.off .plugic{background:var(--gray1);color:var(--ink3)}
+/* page shell */
+.page{max-width:1120px;margin:0 auto;padding:30px 24px 90px}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.phead p{margin-top:5px}
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink2);font-weight:700;font-size:14px;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+/* booking */
+.stepper{display:flex;align-items:center;gap:10px;margin:6px 0 26px;flex-wrap:wrap}
+.stepper .s{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--ink3)}
+.stepper .s b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--gray1);color:var(--ink3)}
+.stepper .s.on{color:var(--ink)}.stepper .s.on b{background:var(--ink);color:#fff}
+.stepper .s.done{color:var(--brand7)}.stepper .s.done b{background:var(--brand1);color:var(--brand7)}
+.stepper .bar{width:36px;height:2px;background:var(--line);border-radius:2px}
+.checkout{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.summary{position:sticky;top:88px}
+.summary .sh{padding:18px 20px;border-bottom:1px solid var(--line2);display:flex;gap:12px;align-items:center}
+.summary dl{display:grid;grid-template-columns:auto 1fr;gap:11px 14px;margin:0;padding:18px 20px;font-size:14px}
+.summary dt{color:var(--ink2)}.summary dd{margin:0;text-align:right;font-weight:700}
+.summary .tot{padding:16px 20px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;align-items:baseline}
+.summary .tot b{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.summary .cta{padding:0 20px 20px}
+.sec-t{font-size:13px;font-weight:800;color:var(--ink2);margin:0 0 10px}
+.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.vcard{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.vcard.on{border-color:var(--brand);background:#f5f8ff}
+.vcard:disabled{opacity:.5}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.day{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;text-align:left;display:flex;align-items:center;gap:12px;transition:border-color .15s,background .15s}.day:hover{border-color:var(--brand3,#9db8ff)}
+.day b{display:block;font-size:14.5px}.day .dn{width:42px;height:42px;border-radius:11px;background:var(--brand1);color:var(--brand7);display:grid;place-items:center;font-size:19px;font-weight:800;flex:none}.day em{font-style:normal;font-size:12.5px;color:var(--ink2);font-weight:600}
+.day span{font-size:12.5px;color:var(--ink2);font-weight:600}
+.day.on{border-color:var(--brand);background:var(--brand1);box-shadow:0 0 0 3px rgba(30,94,255,.12)}.day.on .dn{background:var(--brand);color:#fff}
+.durs{display:flex;flex-wrap:wrap;gap:8px}
+.slots-g{margin-top:6px}
+.slots-g h4{font-size:12.5px;font-weight:700;color:var(--ink3);margin:14px 0 8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.slot{height:42px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:14px}
+.slot:hover:not(:disabled){border-color:var(--ink)}
+.slot.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px -6px rgba(30,94,255,.6)}
+.slot:disabled{background:repeating-linear-gradient(135deg,#f4f5f7 0 6px,#eceef1 6px 12px);color:#b3bac4;border-color:#eceef1;cursor:not-allowed;text-decoration:line-through}
+.policy{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.policy .p{display:flex;gap:12px;padding:16px;border-radius:12px;background:var(--sunk)}
+.policy .p .ic{color:var(--brand7);margin-top:2px}
+.ccard{position:relative;aspect-ratio:1.586;max-width:360px;border-radius:18px;padding:22px;color:#fff;background:linear-gradient(135deg,#0b1533 0%,#14307a 55%,#1e5eff 130%);box-shadow:0 22px 40px -20px rgba(20,48,122,.7);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ccard:after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.06)}
+.ccard .chipc{width:42px;height:32px;border-radius:7px;background:linear-gradient(135deg,#e9d58f,#b99a3b)}
+.ccard .num{font-size:21px;font-weight:700;letter-spacing:2px;word-spacing:6px}
+.ccard .lbl{font-size:10.5px;opacity:.65;font-weight:600}
+.ccard .val{font-size:14px;font-weight:700;letter-spacing:.5px}
+.ccard .brandn{font-weight:800;font-size:16px;font-style:italic;letter-spacing:.5px}
+.payform{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.payform .full{grid-column:1/-1}
+.secure{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.overlay{position:fixed;inset:0;z-index:90;background:rgba(255,255,255,.82);backdrop-filter:blur(3px);display:grid;place-items:center;text-align:center}
+.spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--brand2);border-top-color:var(--brand);animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.done-ic{width:76px;height:76px;border-radius:50%;background:var(--brand1);display:grid;place-items:center;margin:0 auto 18px;color:var(--brand)}
+.done-ic path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ticket{max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh2);overflow:hidden}
+.ticket .tt{padding:24px 26px;background:linear-gradient(135deg,#1e5eff 0%,#1238b0 70%,#0b2580 100%);color:#fff}
+.ticket .tb{padding:22px 26px;display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.ticket .tb span{display:block;font-size:12px;color:var(--ink3);font-weight:700}
+.ticket .tb b{font-size:15px}
+.ticket .tear{border-top:2px dashed var(--line);margin:0 18px}
+.code{font-size:28px;font-weight:800;letter-spacing:2px}
+/* bookings */
+.tabsline{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabsline button{border:0;background:none;padding:10px 0;font-weight:700;font-size:14.5px;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:8px;align-items:center}
+.tabsline button.on{color:var(--ink);border-color:var(--ink)}
+.tabsline .cnt{background:var(--gray1);color:var(--ink2);border-radius:999px;padding:0 7px;font-size:12px}
+.live{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:24px;margin-bottom:24px;background:linear-gradient(135deg,#0b1430,#122a6b);color:#fff;border-radius:20px;box-shadow:var(--sh2)}
+.live .muted{color:#a9b8c2}
+.ringwrap{position:relative;width:150px;height:150px}
+.ringwrap .rc{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ringwrap .rc b{font-size:30px;font-weight:800;display:block;line-height:1}
+.livestats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.livestats div{background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px}
+.livestats b{display:block;font-size:19px}
+.livestats span{font-size:12px;color:#a9b8c2;font-weight:600}
+.bk{display:grid;grid-template-columns:72px 1fr auto;gap:18px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line2)}
+.bk:last-child{border-bottom:0}
+.cal{border-radius:14px;text-align:center;background:var(--brand1);padding:7px 0 8px}
+.cal span{display:block;font-size:11.5px;font-weight:700;color:var(--brand6)}
+.cal b{display:block;font-size:25px;line-height:1.1;color:var(--brand7);font-weight:800}
+.cal em{display:block;font-size:11.5px;font-style:normal;color:var(--ink2);font-weight:700}
+.cdown{font-size:13px;font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pastrow{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line2);width:100%;border-left:0;border-right:0;border-top:0;background:#fff;text-align:left}
+.pastrow:hover{background:#fafbfc}
+.month{padding:12px 20px;font-size:12.5px;font-weight:800;color:var(--ink3);background:#fafbfc;border-bottom:1px solid var(--line2)}
+.empty{text-align:center;padding:46px 24px}
+.empty .ei{width:56px;height:56px;border-radius:16px;background:var(--sunk);color:var(--ink3);display:grid;place-items:center;margin:0 auto 14px}
+.empty h3{font-size:16.5px}
+.empty p{color:var(--ink2);margin-top:6px}
+/* account */
+.acc{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.plate{display:inline-flex;align-items:stretch;border:2px solid #1f2933;border-radius:7px;overflow:hidden;font-weight:800;font-size:15px;letter-spacing:1px;background:#fff}
+.plate span{padding:4px 10px}
+.plate i{width:16px;background:#1f2933;display:block}
+.conns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conn{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;background:#fff}
+.conn b{display:block}
+.conn span{font-size:12.5px;color:var(--ink2)}
+.conn.on{border-color:var(--brand);background:#f5f8ff}
+/* auth */
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.auth .art{position:relative;overflow:hidden;background:#0f1b24;color:#fff;padding:44px 52px;display:flex;flex-direction:column;justify-content:space-between}
+.auth .art h1{font-size:44px;letter-spacing:-1px;max-width:500px;line-height:1.08}
+.auth .art p{color:#b4c2cb;font-size:16.5px;max-width:440px;margin-top:16px}
+.auth .form{display:grid;place-items:center;padding:40px 24px;background:#fff}
+.auth .box{width:100%;max-width:390px}
+.feat{display:flex;gap:22px;flex-wrap:wrap;color:#cfdbe2;font-size:14px;font-weight:600}
+.feat span{display:flex;gap:8px;align-items:center}
+.feat .ic{color:#5ee1f7}
+/* admin */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.snav{background:#0b1430;color:#c7d2da;padding:18px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.snav .logo{color:#fff;padding:4px 10px 22px}
+.snav button.ni{display:flex;align-items:center;gap:12px;width:100%;height:42px;padding:0 12px;border:0;background:none;border-radius:10px;color:#a9b8c2;font-weight:700;font-size:14px;text-align:left}
+.snav button.ni:hover{background:rgba(255,255,255,.06);color:#fff}
+.snav button.ni.on{background:rgba(94,225,247,.14);color:#fff}
+.snav button.ni.on .ic{color:#5ee1f7}
+.snav .who{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.08)}
+.amain{min-width:0}
+.atop{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.apage{padding:26px 30px 60px;max-width:1320px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{padding:18px 18px 14px}
+.kpi .kt{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--ink2)}
+.kpi .kv{white-space:nowrap;font-size:27px;font-weight:800;letter-spacing:-.6px;margin-top:6px}
+.delta{font-size:12px;font-weight:800;padding:2px 7px;border-radius:999px}
+.delta.up{background:var(--brand1);color:var(--brand7)}.delta.down{background:var(--red1);color:var(--red)}.delta.flat{background:var(--gray1);color:var(--ink2)}
+.agrid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-top:16px}
+.chartbox{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:5}
+.tip b{font-size:14px}
+.legend{display:flex;flex-direction:column;gap:10px}
+.legend .li{display:flex;align-items:center;gap:10px;font-size:14px}
+.legend .li i{width:11px;height:11px;border-radius:3px;display:block}
+.legend .li b{margin-left:auto}
+.tiles{display:flex;flex-direction:column;gap:12px}
+.tiles .tr{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:12px;font-size:13.5px;font-weight:600}
+.tiles .tq{display:flex;gap:6px;flex-wrap:wrap}
+.tiles .t{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:10.5px;font-weight:800}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;font-weight:800;color:var(--ink3);padding:11px 16px;border-bottom:1px solid var(--line);background:#fafbfc;white-space:nowrap}
+.tbl th button{border:0;background:none;padding:0;font:inherit;color:inherit;display:inline-flex;gap:4px;align-items:center}
+.tbl td.num,.tbl td:nth-child(3){white-space:nowrap}.tbl td{padding:12px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr.click{cursor:pointer}
+.tbl tbody tr.click:hover{background:#fafbfc}
+.num{text-align:right}
+.tw{overflow-x:auto}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}
+.who2{display:flex;align-items:center;gap:10px}
+.av-s{width:32px;height:32px;border-radius:50%;background:var(--sunk);color:var(--ink2);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.stc{text-align:left;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh1);transition:box-shadow .15s,transform .15s}
+.stc:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.ubar{height:6px;border-radius:99px;background:var(--gray1);overflow:hidden;margin-top:6px}
+.ubar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.hbars .hr{display:grid;grid-template-columns:160px 1fr 60px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.minimap{border-radius:12px;overflow:hidden;border:1px solid var(--line);height:200px;margin-top:6px;cursor:crosshair}
+.minimap svg{width:100%;height:100%;display:block}
+/* drawer, modal, toast */
+#drawer{position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end;background:rgba(15,27,36,.32)}
+#drawer[hidden]{display:none}
+.dpanel{width:min(520px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-20px 0 40px -20px rgba(0,0,0,.3);animation:slidein .2s ease-out}
+.dpanel.wide{width:min(720px,100%)}
+@keyframes slidein{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+.dpanel .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line2)}
+.dpanel .db{flex:1;overflow-y:auto;padding:22px 24px}
+.dpanel .df{padding:16px 24px;border-top:1px solid var(--line2);display:flex;gap:10px;justify-content:flex-end;background:#fff}
+#modal{position:fixed;inset:0;z-index:80;background:rgba(15,27,36,.4);display:grid;place-items:center;padding:18px}
+#modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:18px;width:100%;max-width:440px;padding:24px;box-shadow:var(--sh2);animation:pop .16s ease-out}
+.mbox .mi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px}
+.mbox .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;box-shadow:var(--sh2);max-width:92vw;animation:pop .2s ease-out}
+.toast .ic{color:#5ee1f7}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0;font-size:14px}
+.dl dt{color:var(--ink2)}.dl dd{margin:0;text-align:right;font-weight:700}
+hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.agrid{grid-template-columns:1fr}}
+@media (max-width:980px){
+ .finder{grid-template-columns:1fr;height:auto}.mapwrap{height:46vh;order:-1}.side{border-right:0}
+ .checkout,.acc,.auth{grid-template-columns:1fr}.summary{position:static}.auth .art{padding:30px 24px}.auth .art h1{font-size:32px}
+ .shell{grid-template-columns:1fr}.snav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px}.snav .logo,.snav .who{display:none}.snav button.ni{width:auto;white-space:nowrap}
+ .apage{padding:20px 16px 60px}.atop{padding:0 16px}
+}
+@media (max-width:700px){
+ .top .in-top{padding:0 14px}.tabs-top{display:none}
+ .bottomnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+ .bottomnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--ink3);padding:4px}
+ .bottomnav button.on{color:var(--brand6)}
+ .page{padding:20px 14px 110px}.side{padding-bottom:80px}
+ .bk{grid-template-columns:60px 1fr}.bk .acts{grid-column:1/-1;justify-content:flex-start}
+ .live{grid-template-columns:1fr;justify-items:center;text-align:center}.livestats{grid-template-columns:1fr 1fr 1fr}
+ .policy,.payform,.ticket .tb,.conns{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.pop{left:10px;right:10px;width:auto}
+ .tiles .tr{grid-template-columns:1fr}.hbars .hr{grid-template-columns:110px 1fr 50px}
+}
+.wm{font-weight:800;font-size:22px;letter-spacing:-1.1px;line-height:1;display:flex;align-items:baseline;gap:8px}
+.wm em{font-style:normal;font-size:11px;letter-spacing:.2px;font-weight:700;color:#7d909d;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:3px 7px;border-radius:6px;position:relative;top:-3px}
+.logo .mark{flex:none;filter:drop-shadow(0 3px 8px rgba(30,94,255,.28))}
+.authcard{margin-top:34px;max-width:400px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px 20px;backdrop-filter:blur(6px)}
+.attr{position:absolute;right:10px;bottom:8px;font-size:10.5px;color:#6b7480;background:rgba(255,255,255,.85);padding:2px 7px;border-radius:5px;display:none}.attr a{color:inherit}.mapwrap.tiles-on .attr{display:block}
+.mapwrap.tiles-on .maplegend{bottom:34px}
+.auth1{min-height:100vh;display:grid;place-items:center;padding:40px 20px;background:var(--bg)}.auth1 .abox{width:100%;max-width:400px}
+.auth2{display:grid;grid-template-columns:45fr 55fr;min-height:100vh}
+.side2{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,#38c8f5 0%,transparent 55%),linear-gradient(150deg,#1e5eff 0%,#1543d0 55%,#0d2a8f 100%);color:#fff;padding:44px 52px;display:flex;flex-direction:column;justify-content:space-between}
+.side2 h1{font-size:42px;letter-spacing:-1px;line-height:1.1;max-width:440px}.side2 p{font-size:16.5px;max-width:400px;margin-top:14px;color:rgba(255,255,255,.88)}
+.wlogo{color:#fff}.wlogo .mark rect{fill:#fff}.wlogo .mark path{fill:#1e5eff}
+.bigR{position:absolute;right:-30px;bottom:-90px;font-size:400px;font-weight:800;line-height:1;color:rgba(255,255,255,.055);pointer-events:none}
+.form2{display:grid;place-items:center;padding:40px 24px;background:#fff}.form2 .box{width:100%;max-width:380px}
+@media(max-width:760px){.auth2{grid-template-columns:1fr}.side2{padding:28px 24px;gap:28px}.side2 h1{font-size:30px}.bigR{font-size:300px;bottom:-80px}}
+.side2 h1{font-size:44px}.foot2{font-size:14px;color:rgba(255,255,255,.8);font-weight:600;position:relative}
+.form2 .box{max-width:400px}.ah{font-size:30px;letter-spacing:-.6px}
+.form2 .in{height:50px;border-radius:12px;font-size:15px}.form2 .in:hover:not(:focus){border-color:#b9c2cc}
+.pwrap{position:relative;margin-top:7px}.pwrap .in{margin-top:0;padding-right:48px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;border-radius:9px;color:var(--ink3);display:grid;place-items:center}.eye:hover{background:var(--line2);color:var(--ink)}
+.ferr{display:flex;gap:6px;align-items:center;color:var(--red);font-size:12.5px;font-weight:600;margin-top:7px}
+.signin{height:52px;border-radius:12px;font-size:15.5px;transition:background .15s,transform .1s,box-shadow .15s}.signin:hover:not(:disabled){box-shadow:0 6px 16px rgba(30,94,255,.28)}.signin:active:not(:disabled){transform:translateY(1px)}.signin:disabled{opacity:.85;cursor:progress}
+.spin{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block;margin-right:9px}@keyframes sp{to{transform:rotate(360deg)}}
+.link{transition:color .15s}.link:hover{color:var(--brand7);text-decoration:underline}
+@media(max-width:1100px) and (min-width:761px){.side2{padding:36px 32px}.side2 h1{font-size:34px}.bigR{font-size:300px}.form2{padding:40px 32px}}
+@media(max-width:760px){.side2 h1{font-size:30px}.ah{font-size:26px}.form2{place-items:start center;padding:32px 22px 40px}}
+.form2 .in::placeholder{font-weight:500;color:#9aa3ae}.form2 .f{gap:0}
+.finder.full{grid-template-columns:0 1fr}.finder.full .side{visibility:hidden;border:0}
+.slot.own:disabled{background:repeating-linear-gradient(135deg,#eef3ff 0 6px,#e2eaff 6px 12px);color:#8ea6e6;border-color:#dbe5ff}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;flex:none;margin-top:3px}.sw.taken{background:repeating-linear-gradient(135deg,#f4f5f7 0 3px,#dfe2e7 3px 6px);border:1px solid #d9dde3}.sw.own{background:repeating-linear-gradient(135deg,#eef3ff 0 3px,#cddbff 3px 6px);border:1px solid #c5d5ff}
+.slotkey{display:flex;gap:14px;font-size:12px;color:var(--ink3);font-weight:600}.slotkey span{display:flex;gap:6px;align-items:center}.slotkey .sw{margin:0}
+.slotinfo{margin-top:12px;background:var(--sunk);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.slotinfo>div{display:flex;gap:9px;align-items:flex-start}
+.chgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.chgrid .in{margin-top:6px}@media(max-width:700px){.chgrid{grid-template-columns:1fr 1fr}}
+.in.ro{background:var(--sunk);color:var(--ink2);cursor:default}.in.ro:focus{box-shadow:none;border-color:var(--line)}
+.sdl dt{display:flex;align-items:center;gap:8px}.sdl dt .ic{color:var(--ink3)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="drawer" hidden></div>
+<div id="modal" hidden></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+const MIN=6e4,H=36e5,DAY=864e5,GRACE=15*MIN,EARLY=10*MIN;
+const HOME={lat:24.7136,lng:46.6753};
+const CONNS=['CCS2','Type 2','CHAdeMO','GB/T'];
+const KEY='revv-release-12';
+let S=null;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now()+S.offset;
+const r2=n=>Math.round(n*100)/100;
+const sar=n=>`${r2(n).toFixed(2)} SAR`;
+const fT=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const fD=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fDL=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const ceilTo=(t,m)=>Math.ceil(t/(m*MIN))*m*MIN;
+const durLabel=m=>m<60?`${m} min`:m%60?`${Math.floor(m/60)} h ${m%60} min`:`${m/60} h`;
+function hashPw(p){let h=5381;for(const c of String(p))h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'h$'+h.toString(16)}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function distKm(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const station=id=>S.stations.find(s=>s.stationID===id);
+const charger=id=>S.chargers.find(c=>c.chargerID===id);
+const user=id=>S.users.find(u=>u.userID===id);
+const vehicle=id=>S.vehicles.find(v=>v.vehicleID===id);
+const sessionOf=r=>S.sessions.find(s=>s.reservationID===r.reservationID);
+const me=()=>user(S.auth.userID);
+const isAdmin=()=>me()&&me().kind==='admin';
+const myVehicles=()=>S.vehicles.filter(v=>v.driverID===S.auth.userID);
+const myConns=()=>[...new Set(myVehicles().map(v=>v.connectorType))];
+const stName=c=>{const s=c&&station(c.stationID);return s?s.name:'Removed station'};
+
+/* ---------- system rules ---------- */
+// Reservation.calculateTotalCost(): duration (minutes) x Charger.pricePerMinute
+const calculateTotalCost=(mins,price)=>r2(mins*price);
+function chargerStatus(c,t=now()){
+  if(c.outOfService)return 'Out of Service';
+  const rs=S.res.filter(r=>r.chargerID===c.chargerID);
+  if(rs.some(r=>r.status==='CheckedIn'))return 'Occupied';
+  if(rs.some(r=>r.status==='Confirmed'&&t>=r.startTime-EARLY&&t<=r.startTime+GRACE))return 'Reserved';
+  return 'Available';
+}
+const live=r=>r.status==='Confirmed'||r.status==='CheckedIn';
+const overlaps=(cid,a,b,except)=>S.res.find(r=>r.chargerID===cid&&r.reservationID!==except&&live(r)&&a<r.endTime&&b>r.startTime);
+const driverOverlap=(did,a,b,except)=>S.res.find(r=>r.driverID===did&&r.reservationID!==except&&live(r)&&a<r.endTime&&b>r.startTime);
+const energyFor=(c,mins)=>r2(Math.min(Math.min(c.powerKw,60)*.85*mins/60,75));
+const notify=(uid,text)=>S.notes.unshift({uid,t:now(),text,read:false});
+
+/* ---------- external payment gateway (simulated) ---------- */
+function luhn(n){let s=0,alt=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(alt){d*=2;if(d>9)d-=9}s+=d;alt=!alt}return s%10===0}
+const PaymentGateway={
+  validate(card){
+    const num=(card.number||'').replace(/\s+/g,''),m=(card.exp||'').trim().match(/^(\d{2})\s*\/\s*(\d{2})$/);
+    if(!(card.holder||'').trim())return 'Enter the name on the card.';
+    if(!/^\d{16}$/.test(num))return 'The card number must be 16 digits.';
+    if(!m||+m[1]<1||+m[1]>12)return 'Enter the expiry date as MM/YY.';
+    if(new Date(2000+ +m[2],+m[1],1).getTime()<=now())return 'This card has expired.';
+    if(!/^\d{3}$/.test((card.cvc||'').trim()))return 'The CVC is the 3 digits on the back of the card.';
+    return '';
+  },
+  processPayment(amount,card){
+    const bad=this.validate(card);if(bad)return{status:'failed',reason:bad};
+    const num=card.number.replace(/\s+/g,'');
+    if(num==='4000000000000002')return{status:'failed',reason:'The bank declined this card.'};
+    return{status:'success',transactionRef:'PG-'+Math.random().toString(36).slice(2,10).toUpperCase(),amount};
+  },
+  refund(ref,amount){return{status:'success',refundRef:'RF-'+Math.random().toString(36).slice(2,10).toUpperCase(),amount}}
+};
+
+/* ---------- data ---------- */
+function seed(){
+  const ST=[['Olaya Hub','Olaya St, Al Olaya','Al Olaya',24.6935,46.6850,'aabbc'],['King Fahd Road','King Fahd Rd, Al Wurud','Al Wurud',24.7270,46.6600,'aebd'],['Riyadh Park','Northern Ring Rd, Al Aqiq','Al Aqiq',24.7570,46.6300,'aaebbc'],['Al Yasmin','Anas Ibn Malik Rd, Al Yasmin','Al Yasmin',24.8300,46.6420,'bba'],['Diriyah Gate','King Abdulaziz Rd, Diriyah','Diriyah',24.7370,46.5750,'aedb'],['Al Malaz','Al Ahsa St, Al Malaz','Al Malaz',24.6640,46.7330,'abc'],['Al Narjis','Abu Bakr Al Siddiq Rd, Al Narjis','Al Narjis',24.8680,46.6800,'aeb'],['Qurtubah','Eastern Ring Rd, Qurtubah','Qurtubah',24.8100,46.7450,'abd'],['Al Rawdah','Khurais Rd, Al Rawdah','Al Rawdah',24.7330,46.7750,'aab'],['Al Shifa','Dirab Rd, Al Shifa','Al Shifa',24.5650,46.7050,'bec'],['Al Suwaidi','Al Suwaidi Al Am Rd, Al Suwaidi','Al Suwaidi',24.6000,46.6400,'abb']];
+  const K={a:['CCS2','DC',120,1.40],b:['Type 2','AC',22,.24],c:['CHAdeMO','DC',50,.55],d:['GB/T','DC',60,.65],e:['CCS2','DC',60,.65]};
+  const stations=[],chargers=[];
+  ST.forEach((x,i)=>{const id=i+1;stations.push({stationID:id,name:'Revv '+x[0],address:x[1],location:x[2],lat:x[3],lng:x[4]});
+    [...x[5]].forEach((k,j)=>{const c=K[k];chargers.push({chargerID:id*100+j+1,stationID:id,connectorType:c[0],chargerType:c[1],powerKw:c[2],pricePerMinute:c[3],outOfService:false})})});
+  const t0=Date.now(),r=rng(20261202);
+  const users=[{userID:1,kind:'admin',name:'Revv Administrator',email:'admin@revv.sa',phone:'',password:hashPw('RevvAdmin1'),role:'System Administrator',active:true,created:t0-60*DAY}],vehicles=[];
+  const D=[['Sara','sara2001@gmail.com','0551234567','Hyundai Ioniq 5','CCS2','RUA 4521'],['Faisal','faisal_92@hotmail.com','0559876543','Tesla Model 3','CCS2','KSA 7781'],['Noura','noura.ev@outlook.com','0503332211','Renault Zoe','Type 2','NJD 1290'],['Abdullah','abdullah.dev@gmail.com','0541112233','Lucid Air','CCS2','LUC 42'],['Reem','reem88@hotmail.com','0567778899','Nissan Leaf','CHAdeMO','RMZ 3381'],['Khalid','khalid.ksa@gmail.com','0532224455','BYD Atto 3','GB/T','BYD 6620'],['Lama','lama_2000@hotmail.com','0598887766','BMW i4','CCS2','BMW 2024'],['Omar','omar.drive@outlook.com','0554445566','Kia EV6','CCS2','KIA 6006'],['Hessa','hessa95@gmail.com','0506667788','Mini Electric','Type 2','MNE 1188']];
+  D.forEach((d,i)=>{const id=i+2;users.push({userID:id,kind:'driver',name:d[0],email:d[1],phone:d[2],password:hashPw(i===0?'Sara2026':'x'+r().toString(36).slice(2)),active:true,created:t0-(60-i*3)*DAY});vehicles.push({vehicleID:101+i,driverID:id,model:d[3],connectorType:d[4],plateNumber:d[5]})});
+  S={offset:0,stations,chargers,users,vehicles,res:[],sessions:[],notes:[],seq:{res:1000,ses:5000,user:D.length+1,veh:101+D.length,st:ST.length},auth:{userID:null}};
+  const byConn=c=>vehicles.filter(v=>v.connectorType===c);
+  for(let d=30;d>=-2;d--){
+    const base=dayStart(t0)-d*DAY;
+    for(const c of chargers){
+      const n=d<0?(r()<.4?1:0):Math.floor(r()*3);let hour=6+Math.floor(r()*4);
+      for(let k=0;k<n;k++){
+        const dur=[30,45,60,60,90,120][Math.floor(r()*6)],start=base+hour*H+Math.floor(r()*4)*15*MIN,end=start+dur*MIN;
+        hour+=Math.ceil(dur/60)+1+Math.floor(r()*4);if(hour>22)break;
+        if(end>t0-5*MIN&&start<t0+60*MIN)continue;
+        if(overlaps(c.chargerID,start,end))continue;
+        const vs=byConn(c.connectorType);if(!vs.length)continue;
+        const v=vs[Math.floor(r()*vs.length)];if(driverOverlap(v.driverID,start,end))continue;
+        if(start>t0){addRes({driverID:v.driverID,chargerID:c.chargerID,vehicleID:v.vehicleID,startTime:start,duration:dur,status:'Confirmed',createdAt:start-(3+r()*30)*H});continue}
+        const x=r(),status=x<.8?'Completed':x<.91?'Cancelled':'Released';
+        addRes({driverID:v.driverID,chargerID:c.chargerID,vehicleID:v.vehicleID,startTime:start,duration:dur,status,createdAt:start-(2+r()*40)*H,checkIn:start-EARLY+Math.floor(r()*20)*MIN});
+      }
+    }
+  }
+  save();
+}
+function addRes(o){
+  const c=charger(o.chargerID),id=++S.seq.res,end=o.startTime+o.duration*MIN;
+  const r={reservationID:id,driverID:o.driverID,chargerID:o.chargerID,vehicleID:o.vehicleID,startTime:o.startTime,endTime:end,duration:o.duration,status:o.status,pricePerMinute:c.pricePerMinute,totalCost:calculateTotalCost(o.duration,c.pricePerMinute),paymentStatus:'Paid',payRef:'PG-'+(id*7919).toString(36).toUpperCase(),createdAt:o.createdAt||now()};
+  if(o.status==='Cancelled'){r.paymentStatus='Refunded';r.refundRef='RF-'+(id*104729).toString(36).toUpperCase();r.cancelledAt=Math.min(o.startTime-30*MIN,r.createdAt+2*H)}
+  if(o.status==='Completed'){const ci=Math.max(o.checkIn,o.startTime-EARLY);S.sessions.push({sessionID:++S.seq.ses,reservationID:id,startTime:ci,endTime:end,energyDelivered:energyFor(c,(end-ci)/MIN)})}
+  S.res.push(r);return r;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem(KEY);if(x){S=JSON.parse(x);return !!(S&&S.res&&S.chargers)}}catch(e){}return false}
+function sweep(){
+  const t=now();let ch=false;
+  for(const r of S.res){
+    if(r.status==='Confirmed'&&t>r.startTime+GRACE){r.status='Released';r.releasedAt=r.startTime+GRACE;ch=true;
+      notify(r.driverID,`Your reservation at ${stName(charger(r.chargerID))} on ${fD(r.startTime)} was released because there was no check-in by ${fT(r.startTime+GRACE)}. The payment is not refunded.`)}
+    if(r.status==='CheckedIn'&&t>=r.endTime){r.status='Completed';const s=sessionOf(r);s.endTime=r.endTime;s.energyDelivered=energyFor(charger(r.chargerID),(s.endTime-s.startTime)/MIN);ch=true;
+      notify(r.driverID,`Your charging session at ${stName(charger(r.chargerID))} ended at ${fT(r.endTime)}. You received ${s.energyDelivered} kWh.`)}
+  }
+  if(ch)save();return ch;
+}
+
+
+/* ================= ICONS ================= */
+const I={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ clock:'<circle cx="12" cy="12" r="8.8"/><path d="M12 7.2V12l3.2 2"/>',
+ timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.4M9.5 2.5h5M18.5 6.5l1.5-1.5"/>',
+ price:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.8" cy="7.8" r="1.4"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="8.5" cy="14" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r=".9" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14" r=".9" fill="currentColor" stroke="none"/><circle cx="8.5" cy="17.2" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
+ car:'<path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v4a1 1 0 0 1-1 1h-1M3 13v4a1 1 0 0 0 1 1h1M3 13h18"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+ chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+ station:'<rect x="4" y="3" width="10" height="18" rx="2"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="m9.5 7-2 4h3l-2 4"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+ locate:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ plug:'<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+ refund:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.6c0 2-5 1-5 3 0 1 1 1.6 2.5 1.6s2.5-.5 2.5-1.5"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>',
+ expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+ shrink:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
+ copyc:'<rect x="8" y="8" width="13" height="13" rx="2"/>'
+};
+const ic=(n,s=18,w=1.9)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
+const LOGO=`<svg class="mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38c8f5"/><stop offset="1" stop-color="#1e5eff"/></linearGradient></defs><rect width="34" height="34" rx="10.5" fill="url(#lg)"/><path fill="#fff" fill-rule="evenodd" d="M10.6 7.8h7.6c3.5 0 6 2.3 6 5.6 0 2.4-1.3 4.2-3.4 5.1l3.9 7.7h-4.8l-3.4-7.1h-1.7v7.1h-4.2zM14.8 11.4v4.5h3.1c1.4 0 2.2-.9 2.2-2.25s-.8-2.25-2.2-2.25z"/></svg>`;
+const BRAND=(sub='')=>`${LOGO}<span class="wm">Revv${sub?`<em>${sub}</em>`:''}</span>`;
+function toast(m,icn='check'){const box=$('#toasts');while(box.children.length>1)box.firstChild.remove();const t=document.createElement('div');t.className='toast';t.innerHTML=ic(icn,18)+'<span></span>';t.querySelector('span').textContent=m;box.appendChild(t);setTimeout(()=>t.remove(),3400)}
+const initials=n=>esc(String(n||'?').split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase());
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const relTime=ms=>{const m=Math.max(0,Math.round(ms/MIN));if(m<60)return `${m} min`;const h=Math.floor(m/60),r=m%60;if(h<24)return r?`${h} h ${r} min`:`${h} h`;const d=Math.floor(h/24);return `${d} ${d===1?'day':'days'}`};
+const dayLabel=t=>{const d=dayStart(t),t0=dayStart(now());return d===t0?'Today':d===t0+DAY?'Tomorrow':fD(t)};
+
+/* ================= STATE ================= */
+const ui={page:'find',sel:null,hover:null,f:{q:'',fit:true,avail:false,dist:40,price:2,open:false},map:{cx:520,cy:470,z:1},book:null,btab:'up',pastF:'all',authMode:'login',authErr:'',af:{},pop:null,drawer:null,change:null,
+  a:{range:14,rtab:'usage',period:'daily',uq:'',uf:'all',us:{k:'name',d:1},up:0,rq:'',rs:'all',rst:'all',rp:0,sq:''}};
+const STATUS={Available:['green','Available'],Reserved:['amber','Reserved'],Occupied:['blue','Charging'],'Out of Service':['red','Out of service'],Confirmed:['amber','Upcoming'],CheckedIn:['blue','Charging'],Completed:['green','Completed'],Cancelled:['gray','Cancelled'],Released:['red','No check-in'],Paid:['green','Paid'],Refunded:['gray','Refunded'],Active:['green','Active'],Suspended:['red','Suspended']};
+const badge=s=>{const x=STATUS[s]||['gray',s];return `<span class="badge b-${x[0]} ${s==='Occupied'||s==='CheckedIn'?'pulse':''}"><i></i>${esc(x[1])}</span>`};
+const CONN_INFO={'CCS2':'Most new EVs in Saudi Arabia','Type 2':'AC charging, many European EVs','CHAdeMO':'Nissan Leaf and older Japanese EVs','GB/T':'EVs made for the Chinese market'};
+
+/* ================= MAP ================= */
+const TZ=12,WS=256*2**TZ,wx=lng=>(lng+180)/360*WS,wy=lat=>{const s=Math.sin(lat*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*WS};
+const MAP={lat0:24.98,lat1:24.50,lng0:46.42,lng1:47.02,w:1040};MAP.k=MAP.w/(wx(MAP.lng1)-wx(MAP.lng0));MAP.h=(wy(MAP.lat1)-wy(MAP.lat0))*MAP.k;
+const mx=lng=>(wx(lng)-wx(MAP.lng0))*MAP.k, my=lat=>(wy(lat)-wy(MAP.lat0))*MAP.k;
+const unmx=x=>(x/MAP.k+wx(MAP.lng0))/WS*360-180, unmy=y=>{const n=Math.PI-2*Math.PI*(y/MAP.k+wy(MAP.lat0))/WS;return 180/Math.PI*Math.atan(Math.sinh(n))};
+function tileLayer(){const x0=Math.floor(wx(MAP.lng0)/256)-1,x1=Math.floor(wx(MAP.lng1)/256)+1,y0=Math.floor(wy(MAP.lat0)/256)-1,y1=Math.floor(wy(MAP.lat1)/256)+1,s=256*MAP.k,o=[];
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)o.push(`<image data-tile href="https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${TZ}/${x}/${y}@2x.png" x="${((x*256-wx(MAP.lng0))*MAP.k).toFixed(2)}" y="${((y*256-wy(MAP.lat0))*MAP.k).toFixed(2)}" width="${(s+.4).toFixed(2)}" height="${(s+.4).toFixed(2)}" preserveAspectRatio="none"/>`);
+  return `<g class="tiles">${o.join('')}</g>`}
+const PT=(lat,lng)=>`${mx(lng).toFixed(1)} ${my(lat).toFixed(1)}`;
+const PATH=pts=>'M'+pts.map(p=>PT(p[0],p[1])).join(' L');
+const CURVE=pts=>{const q=pts.map(p=>[mx(p[1]),my(p[0])]);let d=`M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`}const l=q[q.length-1];return d+` L${l[0].toFixed(1)} ${l[1].toFixed(1)}`};
+let MAPBASE=null;
+function mapBase(){
+  if(MAPBASE)return MAPBASE;
+  const urban=CURVE([[24.925,46.585],[24.935,46.63],[24.915,46.665],[24.93,46.72],[24.905,46.76],[24.885,46.80],[24.86,46.835],[24.82,46.85],[24.79,46.88],[24.745,46.875],[24.715,46.895],[24.68,46.87],[24.645,46.875],[24.61,46.84],[24.585,46.80],[24.55,46.79],[24.525,46.745],[24.53,46.70],[24.515,46.665],[24.54,46.625],[24.575,46.60],[24.60,46.56],[24.645,46.545],[24.675,46.515],[24.715,46.53],[24.755,46.515],[24.79,46.54],[24.83,46.535],[24.865,46.56],[24.90,46.555],[24.925,46.585]])+'Z';
+  const ring=[[24.775,46.565],[24.785,46.64],[24.792,46.71],[24.80,46.775],[24.75,46.782],[24.70,46.78],[24.64,46.77],[24.585,46.735],[24.575,46.66],[24.59,46.59],[24.63,46.55],[24.70,46.535],[24.775,46.565]];
+  const roads=[[[24.96,46.615],[24.85,46.635],[24.78,46.652],[24.70,46.680],[24.62,46.715],[24.52,46.75]],[[24.70,46.50],[24.69,46.60],[24.678,46.70],[24.665,46.80],[24.65,46.92]],[[24.72,46.52],[24.728,46.62],[24.735,46.72],[24.745,46.86]],[[24.80,46.70],[24.88,46.70],[24.95,46.705]],[[24.70,46.78],[24.715,46.86],[24.73,46.98]],[[24.86,46.55],[24.85,46.65],[24.845,46.75],[24.84,46.85]],[[24.66,46.70],[24.58,46.72],[24.50,46.73]]];
+  const minor=[[[24.93,46.66],[24.80,46.675],[24.70,46.70]],[[24.82,46.56],[24.82,46.80]],[[24.62,46.55],[24.63,46.85]],[[24.90,46.74],[24.62,46.80]],[[24.88,46.58],[24.60,46.62]]];
+  const wadi=[[24.98,46.545],[24.88,46.56],[24.80,46.572],[24.745,46.575],[24.70,46.595],[24.65,46.625],[24.58,46.66],[24.50,46.685]];
+  const D=[['Al Olaya',24.700,46.672],['Al Wurud',24.722,46.646],['Al Aqiq',24.744,46.630],['Hittin',24.770,46.595],['Al Malqa',24.808,46.612],['Al Yasmin',24.817,46.642],['Al Narjis',24.855,46.680],['Qurtubah',24.797,46.745],['Al Rawdah',24.720,46.770],['Al Naseem',24.722,46.835],['Al Sulimaniyah',24.708,46.708],['Al Malaz',24.651,46.733],['Al Murabba',24.645,46.706],['Al Suwaidi',24.587,46.640],['Al Shifa',24.551,46.705],['Al Aziziyah',24.585,46.780],['Diriyah',24.724,46.575],['Al Rimal',24.880,46.810]];
+  const cx0=mx(46.68),cy0=my(24.72),G=[];
+  for(let k=-1400;k<=1400;k+=15){G.push(`M${cx0+k} ${cy0-1400}V${cy0+1400}`);G.push(`M${cx0-1400} ${cy0+k}H${cx0+1400}`)}
+  const G2=[];for(let k=-1400;k<=1400;k+=75){G2.push(`M${cx0+k} ${cy0-1400}V${cy0+1400}`);G2.push(`M${cx0-1400} ${cy0+k}H${cx0+1400}`)}
+  const parks=[[24.757,46.630,16,12],[24.665,46.715,14,11],[24.795,46.742,12,9],[24.690,46.600,20,14],[24.645,46.735,11,8],[24.835,46.690,13,9],[24.712,46.742,10,8],[24.600,46.700,15,10]];
+  MAPBASE=`<rect x="-3000" y="-3000" width="${MAP.w+6000}" height="${MAP.h+6000}" fill="#f4f1ea"/>
+  <defs><clipPath id="urbclip"><path d="${urban}"/></clipPath></defs>
+  <path d="${urban}" fill="#eef0f3"/>
+  <g clip-path="url(#urbclip)" fill="none"><g transform="rotate(-17 ${cx0} ${cy0})"><path d="${G.join('')}" stroke="#fff" stroke-width="1.3" opacity=".95"/><path d="${G2.join('')}" stroke="#fff" stroke-width="3.2"/></g></g>
+  <g fill="#cfe9d3">${parks.map(p=>`<rect x="${mx(p[1])-p[2]}" y="${my(p[0])-p[3]}" width="${p[2]*2}" height="${p[3]*2}" rx="5" transform="rotate(-17 ${mx(p[1])} ${my(p[0])})"/>`).join('')}</g>
+  <path d="${CURVE(wadi)}" stroke="#d4ead5" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${CURVE(wadi)}" stroke="#a9cdeb" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(${mx(46.698)} ${my(24.957)}) rotate(-17)"><rect x="-60" y="-70" width="120" height="140" rx="14" fill="#e6e8ec"/><rect x="-30" y="-62" width="9" height="124" rx="2" fill="#d2d6dc"/><rect x="18" y="-62" width="9" height="124" rx="2" fill="#d2d6dc"/></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <g stroke="#d9dee4" stroke-width="7.5">${roads.map(r=>`<path d="${CURVE(r)}"/>`).join('')}${minor.map(r=>`<path d="${CURVE(r)}"/>`).join('')}</g>
+   <g stroke="#fff" stroke-width="5.5">${roads.map(r=>`<path d="${CURVE(r)}"/>`).join('')}${minor.map(r=>`<path d="${CURVE(r)}"/>`).join('')}</g>
+   <path d="${CURVE(roads[0])}" stroke="#e3b24f" stroke-width="10"/><path d="${CURVE(roads[0])}" stroke="#fcd981" stroke-width="7"/>
+   <path d="${CURVE(ring)}" stroke="#e3b24f" stroke-width="10.5"/><path d="${CURVE(ring)}" stroke="#fcd981" stroke-width="7.5"/>
+  </g>
+  <g font-family="Manrope,Arial" font-weight="700" style="pointer-events:none" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">
+   <text x="${mx(46.74)}" y="${my(24.957)}" font-size="12" fill="#6b7480">King Khalid International Airport</text>
+   <g font-size="11.5" fill="#7f8895" text-anchor="middle" letter-spacing=".3">${D.map(d=>`<text x="${mx(d[2])}" y="${my(d[1])}">${d[0]}</text>`).join('')}</g>
+   <g font-size="10.5" fill="#9a7a2e"><text x="${mx(46.60)}" y="${my(24.786)}" transform="rotate(-6 ${mx(46.60)} ${my(24.786)})">Northern Ring Rd</text><text x="${mx(46.79)}" y="${my(24.69)}" transform="rotate(-86 ${mx(46.79)} ${my(24.69)})">Eastern Ring Rd</text><text x="${mx(46.62)}" y="${my(24.569)}">Southern Ring Rd</text><text x="${mx(46.628)}" y="${my(24.89)}" transform="rotate(-78 ${mx(46.628)} ${my(24.89)})">King Fahd Rd</text></g>
+   <g font-size="10.5" fill="#7f8895"><text x="${mx(46.80)}" y="${my(24.672)}" transform="rotate(-4 ${mx(46.80)} ${my(24.672)})">Makkah Rd</text><text x="${mx(46.80)}" y="${my(24.749)}" transform="rotate(-6 ${mx(46.80)} ${my(24.749)})">King Abdullah Rd</text><text x="${mx(46.70)}" y="${my(24.84)}" transform="rotate(-1 ${mx(46.70)} ${my(24.84)})">Abu Bakr Rd</text><text x="${mx(46.548)}" y="${my(24.85)}" fill="#5b8fbf" transform="rotate(-80 ${mx(46.548)} ${my(24.85)})">Wadi Hanifa</text></g>
+  </g>${tileLayer()}`;
+  return MAPBASE;
+}
+function stationPins(list){
+  const ids=new Set(list.map(x=>x.s.stationID));
+  return S.stations.map(s=>{const on=ids.has(s.stationID),x=list.find(y=>y.s.stationID===s.stationID),free=x?x.free.length:0,col=!on?'#9aa3ae':free?'#1e5eff':'#d9870f',sel=ui.sel===s.stationID;
+    return `<g class="pin ${on?'':'dim'} ${ui.hover===s.stationID||sel?'hl':''}" data-pin="${s.stationID}" data-x="${mx(s.lng)}" data-y="${my(s.lat)}" transform="translate(${mx(s.lng)} ${my(s.lat)}) scale(${1/Math.sqrt(ui.map.z)})" ${on?`data-act="sel" data-id="${s.stationID}"`:''}>
+    <g class="pb"><ellipse cx="0" cy="2" rx="9" ry="3" fill="rgba(0,0,0,.18)"/>${sel?`<circle cx="0" cy="-26" r="27" fill="${col}" opacity=".16"/>`:''}
+    <path d="M0 0 C -6 -10, -19 -16, -19 -28 A 19 19 0 1 1 19 -28 C 19 -16, 6 -10, 0 0z" fill="${col}" stroke="#fff" stroke-width="2.5"/>
+    <text x="0" y="-23" text-anchor="middle" font-family="Manrope,Arial" font-size="14" font-weight="800" fill="#fff">${on?free:'–'}</text></g></g>`}).join('');
+}
+function mapSvg(list){
+  const z=ui.map.z,vw=MAP.w/z,vh=MAP.h/z;
+  return `<svg id="map" viewBox="${ui.map.cx-vw/2} ${ui.map.cy-vh/2} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of Revv charging stations in Riyadh">${mapBase()}
+  <g data-me transform="translate(${mx(HOME.lng)} ${my(HOME.lat)}) scale(${1/Math.sqrt(z)})"><circle class="me-ring" r="12" fill="#06b6d4"/><circle r="8" fill="#06b6d4" stroke="#fff" stroke-width="3"/></g>
+  <g id="pins">${stationPins(list)}</g></svg>`;
+}
+function applyMap(){
+  const svg=$('#map');if(!svg)return;const z=ui.map.z,vw=MAP.w/z,vh=MAP.h/z;
+  svg.setAttribute('viewBox',`${ui.map.cx-vw/2} ${ui.map.cy-vh/2} ${vw} ${vh}`);
+  svg.querySelectorAll('[data-pin],[data-me]').forEach(g=>{const m=g.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/);g.setAttribute('transform',`translate(${m[1]} ${m[2]}) scale(${1/Math.sqrt(z)})`)});
+}
+function flyTo(x,y,z){const s={...ui.map},t0=performance.now(),D=420;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);ui.map.cx=s.cx+(x-s.cx)*e;ui.map.cy=s.cy+(y-s.cy)*e;ui.map.z=s.z+((z??s.z)-s.z)*e;applyMap();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function bindMap(){
+  const svg=$('#map');if(!svg||svg.dataset.bound)return;svg.dataset.bound=1;
+  let drag=null,moved=false;
+  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:ui.map.cx,cy:ui.map.cy};moved=false});
+  window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add('drag')}
+    if(!moved)return;const r=svg.getBoundingClientRect(),sc=Math.max(MAP.w/ui.map.z/r.width,MAP.h/ui.map.z/r.height)*.98;ui.map.cx=drag.cx-dx*sc;ui.map.cy=drag.cy-dy*sc;applyMap()});
+  window.addEventListener('pointerup',()=>{if(drag&&moved){svg.dataset.justDragged=1;setTimeout(()=>delete svg.dataset.justDragged,50)}drag=null;svg.classList.remove('drag')});
+  svg.addEventListener('wheel',e=>{e.preventDefault();ui.map.z=Math.min(3.5,Math.max(.8,ui.map.z*(e.deltaY<0?1.15:1/1.15)));applyMap()},{passive:false});
+}
+
+/* ================= DRIVER: FIND ================= */
+function searchStations(){
+  const f=ui.f,mc=myConns();
+  return S.stations.map(s=>{const d=distKm(HOME,s),cs=S.chargers.filter(c=>c.stationID===s.stationID);
+    const match=cs.filter(c=>(!f.fit||!mc.length||mc.includes(c.connectorType))&&c.pricePerMinute<=f.price);
+    return{s,d,cs,match,free:match.filter(c=>chargerStatus(c)==='Available')}})
+   .filter(x=>x.d<=f.dist&&x.match.length&&(!f.avail||x.free.length)&&(!f.q||(x.s.name+' '+x.s.address+' '+x.s.location).toLowerCase().includes(f.q.toLowerCase()))).sort((a,b)=>a.d-b.d);
+}
+function topbar(){
+  const u=me(),unread=S.notes.filter(n=>n.uid===u.userID&&!n.read).length;
+  const tabs=[['find','search','Find a charger'],['bookings','cal','My bookings'],['account','user','Account']];
+  const cur=ui.page==='book'?'find':ui.page;
+  return `<header class="top"><div class="in-top"><button class="logo" data-go="find">${BRAND()}</button>
+  <nav class="tabs-top">${tabs.map(t=>`<button class="${cur===t[0]?'on':''}" data-go="${t[0]}">${ic(t[1],17)}${t[2]}</button>`).join('')}</nav>
+  <div class="row" style="margin-left:auto;gap:10px"><button class="iconbtn" data-act="pop" data-k="notes" aria-label="Notifications">${ic('bell',18)}${unread?`<span class="dot">${unread}</span>`:''}</button>
+  <button class="avatar" data-act="pop" data-k="menu" aria-label="Account menu">${initials(u.name)}</button></div></div>${popover()}</header>
+  <nav class="bottomnav">${tabs.map(t=>`<button class="${cur===t[0]?'on':''}" data-go="${t[0]}">${ic(t[1],21)}${t[2].replace('Find a charger','Find')}</button>`).join('')}</nav>`;
+}
+function popover(){
+  const u=me();if(!ui.pop)return '';
+  if(ui.pop==='menu')return `<div class="pop menu"><div style="padding:16px"><b>${esc(u.name)}</b><div class="xs muted">${esc(u.email)}</div></div><div style="border-top:1px solid var(--line2)"></div>
+   ${u.kind==='driver'?`<button class="mi" data-go="account">${ic('user',17)}Account and vehicles</button><button class="mi" data-go="bookings">${ic('cal',17)}My bookings</button>`:''}<button class="mi" data-act="logout" style="color:var(--red)">${ic('out',17)}Log out</button></div>`;
+  const ns=S.notes.filter(n=>n.uid===u.userID).slice(0,12);
+  return `<div class="pop"><div class="ph"><h3>Notifications</h3>${ns.some(n=>!n.read)?'<button class="link xs" data-act="readall">Mark all as read</button>':''}</div><div style="max-height:420px;overflow:auto">
+  ${ns.length?ns.map(n=>`<div class="note ${n.read?'':'new'}"><div class="ni">${ic(/refund/i.test(n.text)?'refund':/released|not refunded/i.test(n.text)?'alert':/ended|charging/i.test(n.text)?'bolt':'check',16)}</div><div><div>${esc(n.text)}</div><div class="xs faint" style="margin-top:3px">${dayLabel(n.t)}, ${fT(n.t)}</div></div></div>`).join(''):`<div class="empty"><div class="ei">${ic('bell',24)}</div><p>No notifications yet.</p></div>`}</div></div>`;
+}
+function findPage(){
+  const vs=myVehicles();
+  if(!vs.length)return `<div class="page"><div class="card pad" style="max-width:620px;margin:30px auto;text-align:center;padding:40px 30px"><div class="done-ic" style="background:var(--brand1)">${ic('car',34,1.8)}</div><h1>Add your vehicle to get started</h1><p class="muted" style="margin:10px auto 24px;max-width:420px">Revv uses your vehicle's connector type to show only the chargers you can use.</p><button class="btn pri lg" data-act="vehicle" data-id="">${ic('plus',18)}Add vehicle</button></div></div>`;
+  const L=searchStations();
+  return `<div class="finder ${ui.mapFull?'full':''}"><aside class="side">${ui.sel&&station(ui.sel)?stationPanel(L):listPanel(L)}</aside>
+  <section class="mapwrap">${mapSvg(L)}
+  <div class="mapctl"><div class="grp"><button data-act="zoom" data-d="1" aria-label="Zoom in">${ic('plus',16)}</button><button data-act="zoom" data-d="-1" aria-label="Zoom out">${ic('minus',16)}</button></div><div class="grp"><button data-act="locate" aria-label="Center on my location" title="My location">${ic('locate',16)}</button></div><div class="grp"><button data-act="mapfull" aria-label="${ui.mapFull?'Show list':'Expand map'}" title="${ui.mapFull?'Show list':'Expand map'}">${ic(ui.mapFull?'shrink':'expand',16)}</button></div></div>
+  <div class="maplegend"><span><i style="background:#1e5eff"></i>Free chargers</span><span><i style="background:#d9870f"></i>All busy</span><span><i style="background:#06b6d4"></i>You</span></div><div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></div></section></div>`;
+}
+function listPanel(L){
+  const f=ui.f,mc=myConns();
+  return `<div class="sh"><div class="searchbox">${ic('search',18)}<input class="in" id="q" placeholder="Search stations or areas" value="${esc(f.q)}" autocomplete="off"></div>
+  <div class="filters"><button class="chip ${f.fit?'on':''}" data-act="ftog" data-k="fit">${ic('plug',15)}Fits my car (${esc(mc.join(', '))})</button><button class="chip ${f.avail?'on':''}" data-act="ftog" data-k="avail">${ic('bolt',15)}Free now</button><button class="chip ${f.open?'on':''}" data-act="ftog" data-k="open">${ic('sliders',15)}More filters</button></div>
+  ${f.open?`<div class="fpanel stack"><div><div class="rv"><span>Distance</span><span id="dv">Up to ${f.dist} km</span></div><input type="range" min="2" max="40" step="1" value="${f.dist}" data-range="dist"></div>
+  <div><div class="rv"><span>Price per minute</span><span id="pv">${f.price>=2?'Any price':'Up to '+f.price.toFixed(2)+' SAR'}</span></div><input type="range" min="0.4" max="2" step="0.05" value="${f.price}" data-range="price"></div></div>`:''}
+  <p class="xs faint" style="margin-top:12px" id="rcount">${plural(L.length,'station')} near you</p></div>
+  <div id="slist">${stationList(L)}</div>`;
+}
+function stationList(L){
+  if(!L.length)return `<div class="empty"><div class="ei">${ic('search',24)}</div><h3>No stations match</h3><p>Try a longer distance or turn off some filters.</p></div>`;
+  return L.map(x=>{const from=Math.min(...x.match.map(c=>c.pricePerMinute)),types=[...new Set(x.match.map(c=>c.connectorType+' '+c.powerKw+' kW'))];
+   return `<button class="scard ${ui.hover===x.s.stationID?'hl':''}" data-act="sel" data-id="${x.s.stationID}" data-hover="${x.s.stationID}"><div class="row" style="align-items:flex-start"><div class="grow"><h3>${esc(x.s.name)}</h3>
+   <div class="meta"><span>${ic('pin',14)}${x.d.toFixed(1)} km</span><span>${esc(x.s.location)}</span></div>
+   <div class="tags">${x.free.length?`<span class="badge b-green"><i></i>${x.free.length} of ${x.match.length} free</span>`:`<span class="badge b-amber"><i></i>All ${x.match.length} busy</span>`}${types.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+   <div class="from"><b>${from.toFixed(2)}</b><span>SAR per min</span></div></div></button>`}).join('');
+}
+function stationPanel(L){
+  const s=station(ui.sel),cs=S.chargers.filter(c=>c.stationID===s.stationID),mc=myConns(),t=now();
+  const free=cs.filter(c=>chargerStatus(c)==='Available').length,fit=cs.filter(c=>mc.includes(c.connectorType)).length,from=Math.min(...cs.map(c=>c.pricePerMinute));
+  return `<div class="dhead"><button class="back" data-act="sel" data-id="">${ic('left',16)}All stations</button><h2 style="font-size:21px">${esc(s.name)}</h2>
+  <div class="meta" style="margin-top:6px"><span>${ic('pin',14)}${esc(s.address)}</span><span>${distKm(HOME,s).toFixed(1)} km away</span></div>
+  <div class="sstats"><div><b>${free}/${cs.length}</b><span>Free now</span></div><div><b>${fit}</b><span>Fit your car</span></div><div><b>${from.toFixed(2)}</b><span>SAR/min from</span></div></div></div>
+  ${cs.map(c=>{const st=chargerStatus(c),ok=mc.includes(c.connectorType),oos=st==='Out of Service';
+    const next=S.res.filter(r=>r.chargerID===c.chargerID&&live(r)&&r.endTime>t).sort((a,b)=>a.startTime-b.startTime)[0];
+    return `<div class="charger ${ok&&!oos?'':'off'}"><div class="row" style="align-items:flex-start"><div class="plugic">${ic('plug',22)}</div><div class="grow">
+    <div class="row between"><h3>Charger #${c.chargerID}</h3>${badge(st)}</div>
+    <div class="meta"><span>${esc(c.connectorType)}</span><span>${c.chargerType} ${c.powerKw} kW</span><span><b style="color:var(--ink)">${c.pricePerMinute.toFixed(2)} SAR</b>/min</span></div>
+    <p class="xs ${ok?'faint':''}" style="margin-top:6px;${ok?'':'color:var(--amber);font-weight:700'}">${oos?'Temporarily unavailable.':!ok?`Needs a ${esc(c.connectorType)} vehicle. Your car uses ${esc(mc.join(', '))}.`:next?(next.startTime<=t?`In use until ${fT(next.endTime)}.`:`Next booking ${dayLabel(next.startTime).toLowerCase()==='today'?'at':dayLabel(next.startTime)+','} ${fT(next.startTime)}.`):'No bookings ahead.'}</p></div></div>
+    ${ok&&!oos?`<button class="btn pri block" style="margin-top:12px" data-act="book" data-id="${c.chargerID}">${ic('cal',17)}Choose a time</button>`:''}</div>`}).join('')}`;
+}
+
+/* ================= DRIVER: BOOKING ================= */
+function slotsFor(b){
+  const c=charger(b.chargerID),t=now(),first=b.day===dayStart(t)?ceilTo(t,15):b.day,out=[];
+  for(let x=first;x<b.day+DAY;x+=15*MIN){const end=x+b.duration*MIN,ch=overlaps(c.chargerID,x,end,b.except),own=driverOverlap(S.auth.userID,x,end,b.except);out.push({x,busy:!!(ch||own),why:own?'own':ch?'taken':''})}
+  return out;
+}
+function slotGrid(b,act){
+  const sl=slotsFor(b);if(!sl.length)return `<div class="banner warn">${ic('info',18)}<span>No times left on this day. Choose another day.</span></div>`;
+  const a0=b.day,a1=b.day+DAY,inDay=r=>live(r)&&r.reservationID!==b.except&&r.endTime>Math.max(a0,now())&&r.startTime<a1;
+  const chB=S.res.filter(r=>r.chargerID===b.chargerID&&inDay(r)&&r.driverID!==S.auth.userID).sort((x,y)=>x.startTime-y.startTime);
+  const myB=S.res.filter(r=>r.driverID===S.auth.userID&&inDay(r)).sort((x,y)=>x.startTime-y.startTime);
+  const groups=[['Morning',0,12],['Afternoon',12,17],['Evening',17,21],['Night',21,24]];
+  const info=(myB.length||chB.length)?`<div class="slotinfo">${myB.length?`<div><span class="sw own"></span><span><b>Your bookings:</b> ${myB.map(r=>`${fT(r.startTime)} to ${fT(r.endTime)}${r.chargerID!==b.chargerID?` (${esc(stName(charger(r.chargerID)))})`:''}`).join(', ')}. You can't book two chargers at the same time.</span></div>`:''}${chB.length?`<div><span class="sw taken"></span><span><b>Already booked on this charger:</b> ${chB.map(r=>`${fT(r.startTime)} to ${fT(r.endTime)}`).join(', ')}.</span></div>`:''}<div class="xs faint">A start time is locked when ${durLabel(b.duration)} of charging from it would run into one of these. A shorter duration unlocks more times.</div></div>`:'';
+  return info+`<div class="slots-g">${groups.map(([n,a,z])=>{const g=sl.filter(s=>{const h=new Date(s.x).getHours();return h>=a&&h<z});return g.length?`<h4>${n}</h4><div class="slots">${g.map(s=>`<button type="button" class="slot ${s.x===b.start?'on':''} ${s.why}" data-act="${act}" data-t="${s.x}" ${s.busy?`disabled title="${s.why==='own'?'Overlaps one of your bookings':'Overlaps a booking on this charger'}"`:''}>${fT(s.x)}</button>`).join('')}</div>`:''}).join('')}</div>`;
+}
+function stepper(n){const st=['Time','Review','Payment','Done'];return `<div class="stepper">${st.map((x,i)=>`${i?'<span class="bar"></span>':''}<span class="s ${n===i+1?'on':n>i+1?'done':''}"><b>${n>i+1?ic('check',14,2.6):i+1}</b>${x}</span>`).join('')}</div>`}
+function summaryCard(b,cta){
+  const c=charger(b.chargerID),s=station(c.stationID),v=vehicle(b.vehicleID),total=calculateTotalCost(b.duration,c.pricePerMinute),has=b.start!=null;
+  return `<aside class="card summary"><div class="sh"><div class="plugic">${ic('plug',22)}</div><div><h3>${esc(s.name)}</h3><p class="xs muted">Charger #${c.chargerID}, ${c.connectorType} ${c.powerKw} kW</p></div></div>
+  <dl class="sdl"><dt>${ic('car',16)}Vehicle</dt><dd>${v?esc(v.model):'–'}</dd><dt>${ic('cal',16)}Date</dt><dd>${has?`${dayLabel(b.start)}${dayLabel(b.start).length<10?', '+new Date(b.start).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}`:'Choose a time'}</dd><dt>${ic('clock',16)}Time</dt><dd>${has?`${fT(b.start)} to ${fT(b.start+b.duration*MIN)}`:'–'}</dd><dt>${ic('timer',16)}Duration</dt><dd>${durLabel(b.duration)}</dd><dt>${ic('price',16)}Price</dt><dd>${c.pricePerMinute.toFixed(2)} SAR / min</dd></dl>
+  <div class="tot"><span class="sm muted">Total<br><span class="xs faint">${b.duration} min × ${c.pricePerMinute.toFixed(2)}</span></span><b data-count="${total}">${total.toFixed(2)} SAR</b></div><div class="cta">${cta}</div></aside>`;
+}
+function bookPage(){
+  const b=ui.book,c=charger(b.chargerID),s=station(c.stationID),total=calculateTotalCost(b.duration,c.pricePerMinute);
+  let main='',cta='';
+  if(b.step===1){
+    const t=now(),vs=myVehicles();
+    main=`<div class="stack" style="--gap:22px">
+    ${b.err?`<div class="banner err">${ic('alert',18)}<span>${b.err}</span></div>`:''}
+    ${vs.length>1?`<section><p class="sec-t">Vehicle</p><div class="vcards">${vs.map(v=>`<button class="vcard ${v.vehicleID===b.vehicleID?'on':''}" data-act="bveh" data-id="${v.vehicleID}" ${v.connectorType!==c.connectorType?'disabled':''}>${ic('car',22)}<span><b style="display:block">${esc(v.model)}</b><span class="xs muted">${v.connectorType}${v.connectorType!==c.connectorType?', does not fit':''}</span></span></button>`).join('')}</div></section>`:''}
+    <section class="card pad"><p class="sec-t">Day</p><div class="days">${[0,1,2].map(i=>{const d=dayStart(t)+i*DAY,dt=new Date(d);return `<button class="day ${d===b.day?'on':''}" data-act="bday" data-d="${d}"><span class="dn">${dt.getDate()}</span><span class="dl2"><b>${i===0?'Today':i===1?'Tomorrow':dt.toLocaleDateString('en-GB',{weekday:'long'})}</b><em>${dt.toLocaleDateString('en-GB',{weekday:'short'})}, ${dt.toLocaleDateString('en-GB',{month:'long'})}</em></span></button>`}).join('')}</div></section>
+    <section class="card pad"><p class="sec-t">How long do you want to charge?</p><div class="durs">${[15,30,45,60,90,120,180,240].map(m=>`<button class="chip ${m===b.duration?'on':''}" data-act="bdur" data-m="${m}">${durLabel(m)}</button>`).join('')}</div>
+    <p class="xs faint" style="margin-top:10px">About ${energyFor(c,b.duration).toFixed(0)} kWh for this duration at ${c.powerKw} kW.</p></section>
+    <section class="card pad"><div class="row between"><p class="sec-t" style="margin:0">Start time</p><span class="slotkey"><span><i class="sw taken"></i>Booked</span><span><i class="sw own"></i>Your booking</span></span></div>${slotGrid(b,'bslot')}</section></div>`;
+    cta=`<button class="btn pri lg block" data-act="bnext" ${b.start==null?'disabled':''}>Continue</button>`;
+  }
+  if(b.step===2){
+    main=`<section class="card pad"><h2>Review your booking</h2><p class="muted sm" style="margin-top:4px">Check the details on the right. You pay in the next step.</p>
+    <div class="policy" style="margin-top:20px"><div class="p">${ic('clock',20)}<div><h3>Check in on time</h3><p class="sm muted" style="margin-top:4px">Check in between <b>${fT(b.start-EARLY)}</b> and <b>${fT(b.start+GRACE)}</b>. If you don't, the booking is released and not refunded.</p></div></div>
+    <div class="p">${ic('refund',20)}<div><h3>Free cancellation</h3><p class="sm muted" style="margin-top:4px">Cancel before <b>${fT(b.start)}</b> for a full refund, or move the start time for free.</p></div></div>
+    <div class="p">${ic('bolt',20)}<div><h3>Stops on its own</h3><p class="sm muted" style="margin-top:4px">Charging ends at <b>${fT(b.start+b.duration*MIN)}</b>, when your booked time is over.</p></div></div>
+    <div class="p">${ic('shield',20)}<div><h3>Secure payment</h3><p class="sm muted" style="margin-top:4px">You pay through an external payment gateway. Revv never stores your card.</p></div></div></div>
+    <button class="back" style="margin:20px 0 0" data-act="bstep" data-s="1">${ic('left',16)}Change time</button></section>`;
+    cta=`<button class="btn pri lg block" data-act="bstep" data-s="3">Continue to payment</button>`;
+  }
+  if(b.step===3){
+    const cd=b.card||{},num=(cd.number||'').replace(/\D/g,''),brand=/^4/.test(num)?'VISA':/^(5[1-5]|2[2-7])/.test(num)?'Mastercard':/^(4|5|6)/.test(num)?'Card':'';
+    const shown=(num+'•'.repeat(Math.max(0,16-num.length))).slice(0,16).replace(/(.{4})/g,'$1 ').trim();
+    main=`<section class="card pad"><div class="row between wrap"><h2>Payment</h2><span class="secure">${ic('lock',15)}SimPay secure checkout (simulated gateway)</span></div>
+    ${b.payErr?`<div class="banner err" style="margin-top:16px">${ic('alert',18)}<span><b>Payment failed.</b> ${esc(b.payErr)} No booking was made.</span></div>`:''}
+    <div class="row wrap" style="gap:26px;align-items:flex-start;margin-top:20px"><div class="ccard grow" style="min-width:260px"><div class="row between"><div class="chipc"></div><span class="brandn" id="cbrand">${brand}</span></div>
+    <div class="num" id="cnum">${shown}</div><div class="row between"><div><div class="lbl">Card holder</div><div class="val" id="cname">${esc((cd.holder??me().name)||'YOUR NAME').toUpperCase()}</div></div><div><div class="lbl">Expires</div><div class="val" id="cexp">${esc(cd.exp||'MM/YY')}</div></div></div></div>
+    <form data-form="pay" class="payform grow" style="min-width:260px" novalidate autocomplete="on">
+    <label class="f full">Name on card<input class="in" name="holder" value="${esc(cd.holder??me().name)}" autocomplete="cc-name" data-card="name"></label>
+    <label class="f full">Card number<input class="in ${b.fe==='number'?'err':''}" name="number" inputmode="numeric" placeholder="1234 5678 9012 3456" autocomplete="cc-number" maxlength="19" value="${esc(cd.number||'')}" data-card="number"></label>
+    <label class="f">Expiry<input class="in ${b.fe==='exp'?'err':''}" name="exp" placeholder="MM/YY" inputmode="numeric" maxlength="5" autocomplete="cc-exp" value="${esc(cd.exp||'')}" data-card="exp"></label>
+    <label class="f">CVC<input class="in ${b.fe==='cvc'?'err':''}" name="cvc" placeholder="123" inputmode="numeric" maxlength="3" autocomplete="cc-csc" data-card="cvc"></label>
+    <p class="xs faint full">Any 16-digit number is approved. Use 4000 0000 0000 0002 to see a declined payment.</p>
+    <button class="btn pri lg full" style="height:52px">${ic('lock',17)}Pay ${total.toFixed(2)} SAR</button></form></div>
+    <button class="back" style="margin:18px 0 0" data-act="paycancel">${ic('x',16)}Cancel payment</button></section>`;
+    cta=`<div class="secure" style="justify-content:center">${ic('shield',15)}Your reservation is created only after the payment succeeds.</div>`;
+  }
+  if(b.step===4){
+    const r=S.res.find(x=>x.reservationID===b.resID),v=vehicle(r.vehicleID);
+    return `<div class="page"><div style="text-align:center;margin:10px 0 26px"><div class="done-ic">${ic('check',38,2.6)}</div><h1>You're booked</h1><p class="muted" style="margin-top:8px">Booking and payment confirmed. We sent the details to ${esc(me().email)}.</p></div>
+    <div class="ticket"><div class="tt"><div class="row between wrap"><div><div class="xs" style="opacity:.8;font-weight:700">Booking code</div><div class="code">RV-${r.reservationID}</div></div>${badge('Paid')}</div><p style="margin-top:10px;font-weight:700">${esc(s.name)}</p><p class="sm" style="opacity:.85">${esc(s.address)}</p></div>
+    <div class="tb"><div><span>Date</span><b>${fDL(r.startTime)}</b></div><div><span>Time</span><b>${fT(r.startTime)} to ${fT(r.endTime)}</b></div><div><span>Charger</span><b>#${c.chargerID}, ${c.connectorType} ${c.powerKw} kW</b></div><div><span>Vehicle</span><b>${esc(v?v.model:'')}</b></div></div>
+    <div class="tear"></div><div class="tb"><div><span>Check in between</span><b>${fT(r.startTime-EARLY)} and ${fT(r.startTime+GRACE)}</b></div><div><span>Amount paid</span><b>${sar(r.totalCost)}</b></div><div style="grid-column:1/-1"><span>Payment reference</span><b>${r.payRef}</b></div></div></div>
+    <div class="row" style="justify-content:center;margin-top:24px;gap:10px"><button class="btn lg" data-go="find">Find another charger</button><button class="btn pri lg" data-go="bookings">View my bookings</button></div></div>`;
+  }
+  return `<div class="page"><button class="back" data-act="bexit">${ic('left',16)}Back to ${esc(s.name)}</button><h1>Book charger #${c.chargerID}</h1>${stepper(b.step)}
+  <div class="checkout"><div>${main}</div>${summaryCard(b,cta)}</div>${b.processing?`<div class="overlay"><div><div class="spinner"></div><h3>Processing payment</h3><p class="sm muted" style="margin-top:4px">Talking to the payment gateway…</p></div></div>`:''}</div>`;
+}
+
+/* ================= DRIVER: BOOKINGS ================= */
+function bookingsPage(){
+  const u=me(),t=now(),mine=S.res.filter(r=>r.driverID===u.userID);
+  const act=mine.filter(r=>r.status==='CheckedIn'),up=mine.filter(r=>r.status==='Confirmed').sort((a,b)=>a.startTime-b.startTime),past=mine.filter(r=>['Completed','Cancelled','Released'].includes(r.status)).sort((a,b)=>b.startTime-a.startTime);
+  return `<div class="page"><div class="phead"><div><h1>My bookings</h1><p class="muted">Check in when you arrive. Change or cancel any time before the start.</p></div><button class="btn pri" data-go="find">${ic('plus',17)}New booking</button></div>
+  <div class="tabsline"><button class="${ui.btab==='up'?'on':''}" data-act="btab" data-k="up">Upcoming <span class="cnt">${act.length+up.length}</span></button><button class="${ui.btab==='past'?'on':''}" data-act="btab" data-k="past">Past <span class="cnt">${past.length}</span></button></div>
+  ${ui.btab==='up'?upcoming(act,up):pastList(past)}</div>`;
+}
+function liveCard(r){
+  const c=charger(r.chargerID),s=sessionOf(r);
+  return `<section class="live" data-live="${r.reservationID}"><div class="ringwrap"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" stroke="rgba(255,255,255,.12)" stroke-width="12" fill="none"/><circle data-ring cx="75" cy="75" r="64" stroke="#5ee1f7" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402" transform="rotate(-90 75 75)"/></svg><div class="rc"><div><b data-pct>0%</b><span class="xs muted">of session</span></div></div></div>
+  <div><div class="row wrap"><h2 style="color:#fff">Charging now</h2>${badge('CheckedIn')}</div><p class="muted sm" style="margin-top:4px">${esc(stName(c))}, charger #${c.chargerID} (${c.connectorType} ${c.powerKw} kW)</p>
+  <div class="livestats"><div><b data-kwh>0.0</b><span>kWh delivered</span></div><div><b data-left>–</b><span>time left</span></div><div><b>${fT(r.endTime)}</b><span>stops at</span></div></div>
+  <p class="xs muted" style="margin-top:12px">Already paid ${sar(r.totalCost)}. The session stops automatically when your booked time is over.</p></div></section>`;
+}
+function upcoming(act,up){
+  const t=now();
+  if(!act.length&&!up.length)return `<div class="card empty"><div class="ei">${ic('cal',26)}</div><h3>No upcoming bookings</h3><p>Find a charger near you and book a time.</p><button class="btn pri" style="margin-top:16px" data-go="find">Find a charger</button></div>`;
+  return act.map(liveCard).join('')+(up.length?`<div class="card">${up.map(r=>{const c=charger(r.chargerID),open=t>=r.startTime-EARLY&&t<=r.startTime+GRACE,before=t<r.startTime,d=new Date(r.startTime);
+    return `<div class="bk"><div class="cal"><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><b>${d.getDate()}</b><em>${dayLabel(r.startTime)==='Today'?'Today':dayLabel(r.startTime)==='Tomorrow'?'Tmrw':d.toLocaleDateString('en-GB',{weekday:'short'})}</em></div>
+    <div class="grow"><div class="row wrap" style="gap:10px"><h3>${fT(r.startTime)} to ${fT(r.endTime)}</h3>${open?'<span class="badge b-green pulse"><i></i>Check-in open</span>':badge('Confirmed')}</div>
+    <div class="meta"><span>${ic('pin',14)}${esc(stName(c))}</span><span>${ic('plug',14)}Charger #${c.chargerID}</span><span>${ic('timer',14)}${durLabel(r.duration)}</span><span>${ic('card',14)}Paid ${sar(r.totalCost)}</span></div>
+    <p class="cdown" style="margin-top:6px;color:${open?'var(--brand7)':'var(--ink2)'}" data-cd="${r.startTime}" data-open="${open?1:0}">${open?`Check in before ${fT(r.startTime+GRACE)}`:t<r.startTime-EARLY?`Starts in ${relTime(r.startTime-t)}. Check-in opens at ${fT(r.startTime-EARLY)}.`:`Check-in closed at ${fT(r.startTime+GRACE)}.`}</p></div>
+    <div class="acts">${open?`<button class="btn pri" data-act="checkin" data-id="${r.reservationID}">${ic('bolt',17)}Check in</button>`:''}<button class="btn" data-act="change" data-id="${r.reservationID}" ${before?'':'disabled'}>${ic('clock',16)}Change time</button><button class="btn danger" data-act="cancel" data-id="${r.reservationID}" ${before?'':'disabled'}>Cancel</button></div></div>`}).join('')}</div>`:'');
+}
+function pastList(past){
+  if(!past.length)return `<div class="card empty"><div class="ei">${ic('history',26)}</div><h3>No past bookings yet</h3><p>Finished, cancelled and released bookings appear here.</p></div>`;
+  const F=ui.pastF,L=past.filter(r=>F==='all'||r.status===F),done=past.filter(r=>r.status==='Completed');
+  const kwh=done.reduce((a,r)=>a+(sessionOf(r)?.energyDelivered||0),0),spent=past.filter(r=>r.paymentStatus==='Paid').reduce((a,r)=>a+r.totalCost,0);
+  let lastM='';
+  return `<div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px"><div class="card kpi"><div class="kt">Sessions</div><div class="kv">${done.length}</div></div><div class="card kpi"><div class="kt">Energy received</div><div class="kv">${kwh.toFixed(0)} kWh</div></div><div class="card kpi"><div class="kt">Total paid</div><div class="kv">${spent.toFixed(0)} SAR</div></div></div>
+  <div class="row wrap" style="margin-bottom:14px">${[['all','All'],['Completed','Completed'],['Cancelled','Cancelled'],['Released','No check-in']].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-act="pastf" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="card" style="overflow:hidden">${L.map(r=>{const c=charger(r.chargerID),m=new Date(r.startTime).toLocaleDateString('en-GB',{month:'long',year:'numeric'}),head=m!==lastM?`<div class="month">${m}</div>`:'';lastM=m;const x=sessionOf(r);
+    return head+`<button class="pastrow" data-act="receipt" data-id="${r.reservationID}"><div class="grow"><h3 style="font-size:14.5px">${esc(stName(c))}</h3><div class="meta"><span>${fD(r.startTime)}, ${fT(r.startTime)}</span><span>${durLabel(r.duration)}</span>${x&&r.status==='Completed'?`<span>${x.energyDelivered} kWh</span>`:''}</div></div>${badge(r.status)}<b>${sar(r.totalCost)}</b></button>`}).join('')||'<div class="empty"><p>No bookings with this result.</p></div>'}</div>`;
+}
+
+/* ================= DRIVER: ACCOUNT ================= */
+function plateHtml(p){const m=String(p).match(/^([A-Z]+)\s*(\d+)$/);return `<span class="plate"><span>${esc(m?m[2]:p)}</span><i></i><span>${esc(m?m[1]:'')}</span></span>`}
+function accountPage(){
+  const u=me(),vs=myVehicles(),mine=S.res.filter(r=>r.driverID===u.userID);
+  return `<div class="page"><div class="phead"><div><h1>Account</h1><p class="muted">Your details and the vehicles you charge.</p></div></div>
+  <div class="acc"><section class="card pad" style="text-align:center"><div class="avatar lg" style="margin:6px auto 12px">${initials(u.name)}</div><h2>${esc(u.name)}</h2><p class="sm muted">${esc(u.email)}</p><p class="xs faint" style="margin-top:6px">Member since ${new Date(u.created).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</p>
+  <hr class="sep"><dl class="dl" style="text-align:left"><dt>Bookings</dt><dd>${mine.length}</dd><dt>Vehicles</dt><dd>${vs.length}</dd></dl><button class="btn danger block" style="margin-top:18px" data-act="logout">${ic('out',16)}Log out</button></section>
+  <div class="stack"><section class="card pad"><h2>Personal details</h2><form data-form="profile" class="stack" style="margin-top:16px" novalidate>
+  <div class="payform"><label class="f">Full name<input class="in" name="name" value="${esc(u.name)}" autocomplete="name"></label><label class="f">Phone number<input class="in" name="phone" value="${esc(u.phone)}" inputmode="tel"></label><label class="f full">Email<input class="in" name="email" type="email" value="${esc(u.email)}"></label></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn pri">Save changes</button></div></form></section>
+  <section class="card pad"><div class="row between"><h2>My vehicles</h2><button class="btn sm" data-act="vehicle" data-id="">${ic('plus',15)}Add vehicle</button></div>
+  ${vs.length?vs.map(v=>`<div class="row wrap" style="padding:16px 0;border-top:1px solid var(--line2);margin-top:14px"><div class="plugic">${ic('car',22)}</div><div class="grow"><h3>${esc(v.model)}</h3><p class="xs muted" style="margin-top:2px">${esc(v.connectorType)} connector</p></div>${plateHtml(v.plateNumber)}<button class="btn sm" data-act="vehicle" data-id="${v.vehicleID}">${ic('edit',14)}Edit</button><button class="btn sm danger" data-act="delvehicle" data-id="${v.vehicleID}">${ic('trash',14)}</button></div>`).join('')
+  :`<div class="empty"><div class="ei">${ic('car',24)}</div><p>No vehicle yet.</p></div>`}</section></div></div></div>`;
+}
+
+/* ================= AUTH ================= */
+function authPage(){
+  const su=ui.authMode==='signup',fe=ui.fe||{},F=(k)=>fe[k]?`<div class="ferr">${ic('alert',14)}${esc(fe[k])}</div>`:'';
+  const pw=`<label class="f">Password<div class="pwrap"><input class="in ${fe.password?'err':''}" name="password" type="${ui.showPw?'text':'password'}" placeholder="${su?'Create a password':'Enter your password'}" autocomplete="${su?'new-password':'current-password'}" required><button type="button" class="eye" data-act="togglepw" aria-label="${ui.showPw?'Hide password':'Show password'}" title="${ui.showPw?'Hide password':'Show password'}">${ic(ui.showPw?'eyeoff':'eye',19)}</button></div>${F('password')}${su&&!fe.password?'<div class="hint">At least 8 characters with letters and numbers.</div>':''}</label>`;
+  return `<div class="auth2"><section class="side2"><div class="logo wlogo">${BRAND()}</div>
+  <div><h1>Charge smarter.<br>Move further.</h1><p>Discover nearby chargers and book your charging time with ease.</p></div>
+  <p class="foot2">Your journey, powered by Revv.</p><span class="bigR" aria-hidden="true">R</span></section>
+  <section class="form2"><div class="box"><h1 class="ah">${su?'Create your account':'Welcome back!'}</h1><p class="muted" style="margin-top:6px">${su?'Join Revv to find and book chargers near you.':'Sign in to continue to Revv.'}</p>
+  <form data-form="${su?'signup':'login'}" class="stack" style="margin-top:28px;--gap:18px" novalidate>${ui.authErr?`<div class="banner err" role="alert">${ic('alert',18)}<span>${esc(ui.authErr)}</span></div>`:''}
+  ${su?`<label class="f">Full name<input class="in ${fe.name?'err':''}" name="name" placeholder="Enter your full name" autocomplete="name" value="${esc(ui.af.name||'')}" required>${F('name')}</label><label class="f">Phone number<input class="in ${fe.phone?'err':''}" name="phone" inputmode="numeric" maxlength="10" placeholder="05XXXXXXXX" autocomplete="tel" value="${esc(ui.af.phone||'')}" required>${F('phone')}</label>`:''}
+  <label class="f">Email address<input class="in ${fe.email?'err':''}" name="email" type="email" placeholder="Enter your email address" autocomplete="email" value="${esc(ui.af.email||'')}" required>${F('email')}</label>
+  ${pw}${su?'':'<div style="text-align:right;margin-top:10px"><button type="button" class="link sm" data-act="forgot">Forgot password?</button></div>'}
+  <button class="btn pri lg block signin" ${ui.authBusy?'disabled':''}>${ui.authBusy?`<span class="spin"></span>${su?'Creating account…':'Signing in…'}`:su?'Create Account':'Sign In'}</button></form>
+  <p class="sm muted" style="margin-top:24px;text-align:center">${su?'Already have an account? <button class="link" data-act="authmode" data-m="login">Sign In</button>':'Don\'t have an account? <button class="link" data-act="authmode" data-m="signup">Create Account</button>'}</p></div></section></div>`;
+}
+
+/* ================= ADMIN ================= */
+const paid=rs=>rs.filter(r=>r.paymentStatus==='Paid').reduce((a,r)=>a+r.totalCost,0);
+const CH={};let chartN=0;
+function lineChart(points,fmt,opts={}){
+  const id='c'+(++chartN),W=640,H=opts.h||220,P={l:44,r:12,t:14,b:28},max=Math.max(1,...points.map(p=>p.v))*1.12,n=points.length;
+  const X=i=>P.l+(n===1?0:i*(W-P.l-P.r)/(n-1)),Y=v=>P.t+(H-P.t-P.b)*(1-v/max);
+  CH[id]={points,fmt,X,W};
+  const line=points.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' ');
+  const step=Math.ceil(n/8);
+  return `<div class="chartbox" data-chart="${id}"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible">
+  <defs><linearGradient id="g${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${opts.color||'#1e5eff'}" stop-opacity=".22"/><stop offset="1" stop-color="${opts.color||'#1e5eff'}" stop-opacity="0"/></linearGradient></defs>
+  ${[0,.25,.5,.75,1].map(f=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(max*f/1.12)}" y2="${Y(max*f/1.12)}" stroke="#eef0f3"/><text x="${P.l-8}" y="${Y(max*f/1.12)+4}" text-anchor="end" font-size="11" fill="#8a94a3" font-family="Manrope,Arial">${fmt(max*f/1.12,1)}</text>`).join('')}
+  <path d="${line} L${X(n-1)} ${H-P.b} L${X(0)} ${H-P.b}z" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="${opts.color||'#1e5eff'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${points.map((p,i)=>i%step===0||i===n-1?`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#8a94a3" font-family="Manrope,Arial">${esc(p.s)}</text>`:'').join('')}
+  <line data-vl x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="#151b23" stroke-dasharray="3 3" opacity="0"/><circle data-dot r="5" fill="#fff" stroke="${opts.color||'#1e5eff'}" stroke-width="2.5" opacity="0"/>
+  <rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" data-hit/></svg><div class="tip"></div></div>`;
+}
+function barChart(points,fmt,color){
+  const id='c'+(++chartN),W=640,H=220,P={l:44,r:12,t:14,b:28},max=Math.max(1,...points.map(p=>p.v))*1.12,n=points.length,bw=(W-P.l-P.r)/n;
+  const Y=v=>P.t+(H-P.t-P.b)*(1-v/max);CH[id]={points,fmt,X:i=>P.l+bw*i+bw/2,W,bar:true};
+  if(!points.some(p=>p.v>0))return `<div class="empty"><p>No data for this period yet.</p></div>`;
+  return `<div class="chartbox" data-chart="${id}"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible">
+  ${[0,.5,1].map(f=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(max*f/1.12)}" y2="${Y(max*f/1.12)}" stroke="#eef0f3"/><text x="${P.l-8}" y="${Y(max*f/1.12)+4}" text-anchor="end" font-size="11" fill="#8a94a3" font-family="Manrope,Arial">${fmt(max*f/1.12,1)}</text>`).join('')}
+  ${points.map((p,i)=>`<rect data-bar="${i}" x="${P.l+bw*i+bw*.18}" y="${Y(p.v)}" width="${bw*.64}" height="${Math.max(0,H-P.b-Y(p.v))}" rx="5" fill="${color||'#1e5eff'}"/><text x="${P.l+bw*i+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#8a94a3" font-family="Manrope,Arial">${esc(p.s)}</text>`).join('')}
+  <rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" data-hit/></svg><div class="tip"></div></div>`;
+}
+function spark(vals,color){const W=110,H=34,max=Math.max(1,...vals),n=vals.length;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${vals.map((v,i)=>`${i?'L':'M'}${(i*(W-4)/(n-1)+2).toFixed(1)} ${(H-3-(H-6)*v/max).toFixed(1)}`).join(' ')}" fill="none" stroke="${color||'#1e5eff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function delta(a,b){if(!b&&!a)return '<span class="delta flat">0%</span>';if(!b)return '<span class="delta up">New</span>';const p=Math.round((a-b)/b*100);return `<span class="delta ${p>0?'up':p<0?'down':'flat'}">${p>0?'+':''}${p}%</span>`}
+function donut(parts){const tot=parts.reduce((a,p)=>a+p.v,0)||1;let acc=0;const R=56,C=2*Math.PI*R;
+  return `<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#eef0f3" stroke-width="18"/>${parts.map(p=>{const len=p.v/tot*C,s=`<circle cx="75" cy="75" r="${R}" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 75 75)"><title>${p.l}: ${p.v}</title></circle>`;acc+=len;return s}).join('')}
+  <text x="75" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="#151b23" font-family="Manrope,Arial">${parts.reduce((a,p)=>a+p.v,0)}</text><text x="75" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8a94a3" font-family="Manrope,Arial">chargers</text></svg>`}
+function adminShell(body,title,actions=''){
+  const u=me(),nav=[['dashboard','grid','Dashboard'],['stations','station','Stations'],['users','users','Users'],['reports','chart','Reports']];
+  return `<div class="shell"><nav class="snav"><button class="logo" data-go="dashboard">${BRAND('Admin')}</button>
+  ${nav.map(n=>`<button class="ni ${ui.page===n[0]?'on':''}" data-go="${n[0]}">${ic(n[1],18)}${n[2]}</button>`).join('')}
+  <div class="who"><div class="avatar" style="width:34px;height:34px">${initials(u.name)}</div><div class="grow"><div class="sm" style="color:#fff;font-weight:700">${esc(u.name)}</div><div class="xs" style="color:#7d909d">${esc(u.role||'Administrator')}</div></div><button class="btn ghost icon" style="color:#a9b8c2" data-act="logout" aria-label="Log out" title="Log out">${ic('out',18)}</button></div></nav>
+  <main class="amain"><div class="atop"><h2>${title}</h2><div class="row">${actions}</div></div><div class="apage">${body}</div></main></div>`;
+}
+function dashboardPage(){
+  const t=now(),d0=dayStart(t),R=ui.a.range,day=(a)=>S.res.filter(r=>r.startTime>=a&&r.startTime<a+DAY);
+  const today=day(d0),yday=day(d0-DAY),st=S.chargers.map(c=>chargerStatus(c)),n=k=>st.filter(x=>x===k).length;
+  const series=[...Array(R)].map((_,i)=>{const a=d0-(R-1-i)*DAY,rs=day(a);return{l:fD(a),s:String(new Date(a).getDate()),v:paid(rs),n:rs.length}});
+  const sesToday=S.sessions.filter(s=>s.startTime>=d0).length,sesY=S.sessions.filter(s=>s.startTime>=d0-DAY&&s.startTime<d0).length;
+  const recent=[...S.res].sort((a,b)=>b.createdAt-a.createdAt).slice(0,7);
+  const body=`<div class="kpis">
+  <div class="card kpi"><div class="kt">Revenue today ${delta(paid(today),paid(yday))}</div><div class="row between" style="align-items:flex-end"><div class="kv">${paid(today).toFixed(0)} <span class="sm muted">SAR</span></div>${spark(series.slice(-14).map(x=>x.v))}</div></div>
+  <div class="card kpi"><div class="kt">Bookings today ${delta(today.length,yday.length)}</div><div class="row between" style="align-items:flex-end"><div class="kv">${today.length}</div>${spark(series.slice(-14).map(x=>x.n),'#06b6d4')}</div></div>
+  <div class="card kpi"><div class="kt">Sessions today ${delta(sesToday,sesY)}</div><div class="kv">${sesToday}</div><div class="xs faint">${n('Occupied')} charging right now</div></div>
+  <div class="card kpi"><div class="kt">Available now</div><div class="kv">${n('Available')}<span class="sm muted"> / ${S.chargers.length}</span></div><div class="ubar"><i style="width:${S.chargers.length?n('Available')/S.chargers.length*100:0}%"></i></div></div></div>
+  <div class="agrid"><section class="card pad"><div class="row between wrap"><div><h3>Revenue</h3><p class="xs faint">Successful payments, not refunded</p></div><div class="seg">${[[7,'7 days'],[14,'14 days'],[30,'30 days']].map(([k,l])=>`<button class="${R===k?'on':''}" data-act="range" data-k="${k}">${l}</button>`).join('')}</div></div>
+  <div style="margin-top:14px">${lineChart(series,(v,ax)=>ax?Math.round(v)+'':v.toFixed(2)+' SAR')}</div></section>
+  <section class="card pad"><h3>Chargers right now</h3><div class="row wrap" style="gap:22px;margin-top:14px">${donut([{l:'Available',v:n('Available'),c:'#0f8a5f'},{l:'Reserved',v:n('Reserved'),c:'#f2c46d'},{l:'Charging',v:n('Occupied'),c:'#06b6d4'},{l:'Out of service',v:n('Out of Service'),c:'#cf3f33'}])}
+  <div class="legend grow">${[['Available','#0f8a5f','Available'],['Reserved','#f2c46d','Reserved'],['Charging','#06b6d4','Occupied'],['Out of service','#cf3f33','Out of Service']].map(x=>`<div class="li"><i style="background:${x[1]}"></i>${x[0]}<b>${n(x[2])}</b></div>`).join('')}</div></div></section></div>
+  <div class="agrid"><section class="card pad"><div class="row between"><h3>Recent bookings</h3><button class="link sm" data-act="gorec">View all records</button></div>
+  <div class="tw" style="margin:12px -20px -20px"><table class="tbl"><thead><tr><th>Driver</th><th>Station</th><th>Start</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>${recent.map(r=>{const u=user(r.driverID);return `<tr><td><div class="who2"><span class="av-s">${initials(u?u.name:'?')}</span>${esc(u?u.name:'Deleted account')}</div></td><td>${esc(stName(charger(r.chargerID)))}</td><td>${dayLabel(r.startTime)}, ${fT(r.startTime)}</td><td class="num">${sar(r.totalCost)}</td><td>${badge(r.status)}</td></tr>`}).join('')}</tbody></table></div></section>
+  <section class="card pad"><h3>Live status by station</h3><p class="xs faint">Each square is a charger. Hover for details.</p><div class="tiles" style="margin-top:14px">${S.stations.map(s=>`<div class="tr"><span>${esc(s.name.replace('Revv ',''))}</span><div class="tq">${S.chargers.filter(c=>c.stationID===s.stationID).map(c=>{const x=chargerStatus(c),col={Available:['#e4f5ec','#0f8a5f'],Reserved:['#fdf3e1','#c27a0e'],Occupied:['#dff5fa','#0e7490'],'Out of Service':['#fdecea','#cf3f33']}[x];return `<span class="t" style="background:${col[0]};color:${col[1]}" title="Charger #${c.chargerID}, ${c.connectorType} ${c.powerKw} kW: ${STATUS[x][1]}">${String(c.chargerID).slice(-2)}</span>`}).join('')}</div></div>`).join('')}</div></section></div>`;
+  return adminShell(body,'Dashboard',`<span class="sm muted">${fDL(t)}</span>`);
+}
+function stationsPage(){
+  const q=ui.a.sq.toLowerCase(),L=S.stations.filter(s=>!q||(s.name+s.address+s.location).toLowerCase().includes(q)),from=dayStart(now())-29*DAY;
+  const body=`<div class="row between wrap" style="margin-bottom:18px"><div class="searchbox" style="width:320px;max-width:100%">${ic('search',18)}<input class="in" id="sq" placeholder="Search stations" value="${esc(ui.a.sq)}"></div><span class="sm muted">${plural(S.stations.length,'station')}, ${plural(S.chargers.length,'charger')}</span></div>
+  ${L.length?`<div class="sgrid">${L.map(s=>{const cs=S.chargers.filter(c=>c.stationID===s.stationID),st=cs.map(c=>chargerStatus(c)),u=cs.length?S.res.filter(r=>cs.some(c=>c.chargerID===r.chargerID)&&r.status==='Completed'&&r.startTime>=from).reduce((a,r)=>a+r.duration,0)/(cs.length*30*1440):0;
+   return `<button class="stc" data-act="stdrawer" data-id="${s.stationID}"><div class="row between"><div class="plugic">${ic('station',22)}</div>${st.includes('Out of Service')?'<span class="badge b-red"><i></i>Needs attention</span>':'<span class="badge b-green"><i></i>Operating</span>'}</div>
+   <h3 style="margin-top:12px">${esc(s.name)}</h3><p class="xs muted">${esc(s.address)}</p>
+   <div class="row" style="gap:16px;margin-top:14px;font-size:13px"><span><b>${cs.length}</b> chargers</span><span><b>${st.filter(x=>x==='Available').length}</b> free</span><span><b>${st.filter(x=>x==='Occupied').length}</b> charging</span></div>
+   <div class="row between xs muted" style="margin-top:12px"><span>Utilization, 30 days</span><b style="color:var(--ink)">${(u*100).toFixed(1)}%</b></div><div class="ubar"><i style="width:${Math.min(100,u*400)}%"></i></div></button>`}).join('')}</div>`
+  :`<div class="card empty"><div class="ei">${ic('station',26)}</div><h3>No stations found</h3><p>Try another search, or add a new station.</p></div>`}`;
+  return adminShell(body,'Stations',`<button class="btn pri" data-act="newstation">${ic('plus',17)}Add station</button>`);
+}
+function usersPage(){
+  const A=ui.a,q=A.uq.toLowerCase();
+  let L=S.users.filter(u=>u.kind==='driver'&&(A.uf==='all'||(A.uf==='active')===u.active)&&(!q||(u.name+u.email+u.phone).toLowerCase().includes(q))).map(u=>({u,n:S.res.filter(r=>r.driverID===u.userID).length,spent:paid(S.res.filter(r=>r.driverID===u.userID))}));
+  const k=A.us.k,d=A.us.d;L.sort((a,b)=>(k==='name'?a.u.name.localeCompare(b.u.name):k==='joined'?a.u.created-b.u.created:k==='bookings'?a.n-b.n:a.spent-b.spent)*d);
+  const per=8,pages=Math.max(1,Math.ceil(L.length/per));if(A.up>=pages)A.up=pages-1;const P=L.slice(A.up*per,A.up*per+per);
+  const th=(key,l,num)=>`<th class="${num?'num':''}"><button data-act="usort" data-k="${key}">${l}${A.us.k===key?(A.us.d>0?' ↑':' ↓'):''}</button></th>`;
+  const body=`<div class="row between wrap" style="margin-bottom:16px"><div class="row wrap"><div class="searchbox" style="width:300px;max-width:100%">${ic('search',18)}<input class="in" id="uq" placeholder="Search name, email or phone" value="${esc(A.uq)}"></div>
+  <div class="seg">${[['all','All'],['active','Active'],['suspended','Suspended']].map(([x,l])=>`<button class="${A.uf===x?'on':''}" data-act="uf" data-k="${x}">${l}</button>`).join('')}</div></div><span class="sm muted">${plural(L.length,'driver')}</span></div>
+  <div class="card" style="overflow:hidden"><div class="tw"><table class="tbl"><thead><tr>${th('name','Driver')}<th>Phone</th><th>Vehicle</th>${th('joined','Joined')}${th('bookings','Bookings',1)}${th('spent','Paid',1)}<th>Status</th></tr></thead><tbody>
+  ${P.map(x=>{const vs=S.vehicles.filter(v=>v.driverID===x.u.userID);return `<tr class="click" data-act="udrawer" data-id="${x.u.userID}"><td><div class="who2"><span class="av-s">${initials(x.u.name)}</span><div><b>${esc(x.u.name)}</b><div class="xs muted">${esc(x.u.email)}</div></div></div></td><td>${esc(x.u.phone)}</td><td class="sm">${vs.length?esc(vs[0].model)+(vs.length>1?` +${vs.length-1}`:''):'<span class="faint">None</span>'}</td><td>${new Date(x.u.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td><td class="num">${x.n}</td><td class="num">${x.spent.toFixed(0)} SAR</td><td>${badge(x.u.active?'Active':'Suspended')}</td></tr>`}).join('')||`<tr><td colspan="7"><div class="empty"><p>No drivers match.</p></div></td></tr>`}</tbody></table></div>
+  <div class="pager"><span>Page ${A.up+1} of ${pages}</span><div class="row" style="gap:6px"><button class="btn sm" data-act="upage" data-d="-1" ${A.up?'':'disabled'}>${ic('left',15)}</button><button class="btn sm" data-act="upage" data-d="1" ${A.up<pages-1?'':'disabled'}>${ic('right',15)}</button></div></div></div>`;
+  return adminShell(body,'Users');
+}
+function periods(kind){
+  const t=now(),d0=dayStart(t);
+  if(kind==='daily')return [...Array(14)].map((_,i)=>{const a=d0-(13-i)*DAY;return{l:fD(a),s:String(new Date(a).getDate()),a,b:a+DAY}});
+  if(kind==='weekly')return [...Array(6)].map((_,i)=>{const b=d0+DAY-(5-i)*7*DAY,a=b-7*DAY;return{l:`${fD(a)} to ${fD(b-DAY)}`,s:new Date(a).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),a,b}});
+  return [...Array(3)].map((_,i)=>{const d=new Date(t);d.setDate(1);d.setHours(0,0,0,0);d.setMonth(d.getMonth()-(2-i));const a=d.getTime();d.setMonth(d.getMonth()+1);return{l:new Date(a).toLocaleDateString('en-GB',{month:'long',year:'numeric'}),s:new Date(a).toLocaleDateString('en-GB',{month:'short'}),a,b:d.getTime()}});
+}
+function rowsFor(kind){return periods(kind).map(p=>{const rs=S.res.filter(r=>r.startTime>=p.a&&r.startTime<p.b),done=rs.filter(r=>r.status==='Completed');return{...p,all:rs.length,done:done.length,can:rs.filter(r=>r.status==='Cancelled').length,rel:rs.filter(r=>r.status==='Released').length,mins:done.reduce((a,r)=>a+r.duration,0),kwh:done.reduce((a,r)=>a+(sessionOf(r)?.energyDelivered||0),0),rev:paid(rs)}})}
+function reportsPage(){
+  const A=ui.a,rows=rowsFor(A.period),tot=rows.reduce((x,r)=>{for(const k of['all','done','can','rel','mins','kwh','rev'])x[k]=(x[k]||0)+r[k];return x},{});
+  const per=`<div class="seg">${[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([k,l])=>`<button class="${A.period===k?'on':''}" data-act="period" data-k="${k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(A.rtab==='usage')body=`<div class="row between wrap" style="margin-bottom:16px">${per}<button class="btn sm" data-act="csv">${ic('copy',15)}Copy as CSV</button></div>
+  <div class="kpis"><div class="card kpi"><div class="kt">Revenue</div><div class="kv">${Math.round(tot.rev).toLocaleString('en-US')} <span class="sm muted">SAR</span></div></div><div class="card kpi"><div class="kt">Bookings</div><div class="kv">${tot.all}</div></div><div class="card kpi"><div class="kt">Charging time</div><div class="kv">${Math.round(tot.mins/60)} <span class="sm muted">h</span></div></div><div class="card kpi"><div class="kt">Energy delivered</div><div class="kv">${(tot.kwh/1000).toFixed(1)} <span class="sm muted">MWh</span></div></div></div>
+  <section class="card pad" style="margin-top:16px"><h3>Revenue by period</h3>${barChart(rows.map(r=>({l:r.l,s:r.s,v:r.rev})),(v,ax)=>ax?Math.round(v)+'':v.toFixed(2)+' SAR')}</section>
+  <div class="card" style="margin-top:16px;overflow:hidden"><div class="tw"><table class="tbl"><thead><tr><th>Period</th><th class="num">Bookings</th><th class="num">Sessions</th><th class="num">Minutes</th><th class="num">kWh</th><th class="num">Revenue</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.l)}</td><td class="num">${r.all}</td><td class="num">${r.done}</td><td class="num">${r.mins}</td><td class="num">${r.kwh.toFixed(0)}</td><td class="num">${r.rev.toFixed(2)} SAR</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${tot.all}</b></td><td class="num"><b>${tot.done}</b></td><td class="num"><b>${tot.mins}</b></td><td class="num"><b>${tot.kwh.toFixed(0)}</b></td><td class="num"><b>${tot.rev.toFixed(2)} SAR</b></td></tr></tbody></table></div></div>`;
+  if(A.rtab==='trends')body=`<div style="margin-bottom:16px">${per}</div><div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="card kpi"><div class="kt">Bookings</div><div class="kv">${tot.all}</div></div><div class="card kpi"><div class="kt">Cancellation rate</div><div class="kv">${tot.all?Math.round(tot.can/tot.all*100):0}%</div></div><div class="card kpi"><div class="kt">No check-in rate</div><div class="kv">${tot.all?Math.round(tot.rel/tot.all*100):0}%</div></div></div>
+  <div class="agrid" style="grid-template-columns:1fr 1fr"><section class="card pad"><h3>Bookings</h3>${lineChart(rows.map(r=>({l:r.l,s:r.s,v:r.all})),(v)=>Math.round(v)+'',{color:'#06b6d4',h:200})}</section><section class="card pad"><h3>Cancellations</h3>${barChart(rows.map(r=>({l:r.l,s:r.s,v:r.can})),(v)=>Math.round(v)+'','#e0a53a')}</section></div>`;
+  if(A.rtab==='util'){const from=dayStart(now())-29*DAY,span=30*1440;
+    const cu=S.chargers.map(c=>({c,u:S.res.filter(r=>r.chargerID===c.chargerID&&r.status==='Completed'&&r.startTime>=from).reduce((a,r)=>a+r.duration,0)/span})).sort((a,b)=>b.u-a.u);
+    const su=S.stations.map(s=>{const x=cu.filter(y=>y.c.stationID===s.stationID);return{s,u:x.length?x.reduce((a,y)=>a+y.u,0)/x.length:0}}).sort((a,b)=>b.u-a.u),mxu=Math.max(.0001,...cu.map(x=>x.u));
+    body=cu.length?`<p class="sm muted" style="margin-bottom:16px">Share of time each charger was in use over the last 30 days. Use it to plan maintenance and where to add chargers.</p>
+    <div class="agrid" style="grid-template-columns:1fr 1fr;margin-top:0"><section class="card pad"><h3>By station</h3><div class="hbars" style="margin-top:12px">${su.map(x=>`<div class="hr"><span>${esc(x.s.name.replace('Revv ',''))}</span><div class="ubar" style="margin:0;height:9px"><i style="width:${x.u/mxu*100}%"></i></div><b class="num">${(x.u*100).toFixed(1)}%</b></div>`).join('')}</div></section>
+    <section class="card pad"><h3>Most used chargers</h3><div class="hbars" style="margin-top:12px">${cu.slice(0,5).map(x=>`<div class="hr"><span>#${x.c.chargerID} ${esc(stName(x.c).replace('Revv ',''))}</span><div class="ubar" style="margin:0;height:9px"><i style="width:${x.u/mxu*100}%"></i></div><b class="num">${(x.u*100).toFixed(1)}%</b></div>`).join('')}</div>
+    <h3 style="margin-top:20px">Least used chargers</h3><div class="hbars" style="margin-top:12px">${cu.slice(-4).reverse().map(x=>`<div class="hr"><span>#${x.c.chargerID} ${esc(stName(x.c).replace('Revv ',''))}</span><div class="ubar" style="margin:0;height:9px"><i style="width:${x.u/mxu*100}%;background:#8a94a3"></i></div><b class="num">${(x.u*100).toFixed(1)}%</b></div>`).join('')}</div></section></div>`:`<div class="card empty"><p>No chargers yet.</p></div>`}
+  if(A.rtab==='records'){const q=A.rq.toLowerCase();
+    const L=S.res.filter(r=>{const c=charger(r.chargerID),u=user(r.driverID);return(A.rs==='all'||r.status===A.rs)&&(A.rst==='all'||(c&&c.stationID===+A.rst))&&(!q||((u?u.name:'')+' RV-'+r.reservationID).toLowerCase().includes(q))}).sort((a,b)=>b.startTime-a.startTime);
+    const per2=12,pages=Math.max(1,Math.ceil(L.length/per2));if(A.rp>=pages)A.rp=pages-1;const P=L.slice(A.rp*per2,A.rp*per2+per2);
+    body=`<div class="row wrap" style="margin-bottom:16px"><div class="searchbox" style="width:260px;max-width:100%">${ic('search',18)}<input class="in" id="rq" placeholder="Driver or booking code" value="${esc(A.rq)}"></div>
+    <select class="in" data-rf="rs" style="width:auto;margin:0">${['all','Confirmed','CheckedIn','Completed','Cancelled','Released'].map(s=>`<option value="${s}" ${A.rs===s?'selected':''}>${s==='all'?'All results':STATUS[s][1]}</option>`).join('')}</select>
+    <select class="in" data-rf="rst" style="width:auto;margin:0"><option value="all">All stations</option>${S.stations.map(s=>`<option value="${s.stationID}" ${String(A.rst)===String(s.stationID)?'selected':''}>${esc(s.name)}</option>`).join('')}</select><span class="sm muted" style="margin-left:auto">${plural(L.length,'record')}</span></div>
+    <div class="card" style="overflow:hidden"><div class="tw"><table class="tbl"><thead><tr><th>Code</th><th>Start</th><th>Driver</th><th>Station</th><th class="num">Minutes</th><th class="num">kWh</th><th class="num">Amount</th><th>Payment</th><th>Result</th></tr></thead><tbody>
+    ${P.map(r=>{const c=charger(r.chargerID),u=user(r.driverID),x=sessionOf(r);return `<tr><td><b>RV-${r.reservationID}</b></td><td>${fD(r.startTime)}, ${fT(r.startTime)}</td><td>${esc(u?u.name:'Deleted account')}</td><td>${esc(stName(c))} <span class="xs faint">#${r.chargerID}</span></td><td class="num">${r.duration}</td><td class="num">${x&&r.status==='Completed'?x.energyDelivered:'–'}</td><td class="num">${r.totalCost.toFixed(2)}</td><td>${badge(r.paymentStatus)}</td><td>${badge(r.status)}</td></tr>`}).join('')||`<tr><td colspan="9"><div class="empty"><p>No records match.</p></div></td></tr>`}</tbody></table></div>
+    <div class="pager"><span>Page ${A.rp+1} of ${pages}</span><div class="row" style="gap:6px"><button class="btn sm" data-act="rpage" data-d="-1" ${A.rp?'':'disabled'}>${ic('left',15)}</button><button class="btn sm" data-act="rpage" data-d="1" ${A.rp<pages-1?'':'disabled'}>${ic('right',15)}</button></div></div></div>`}
+  const tabs=[['usage','Usage and revenue'],['trends','Booking trends'],['util','Utilization'],['records','Records']];
+  return adminShell(`<div class="tabsline">${tabs.map(([k,l])=>`<button class="${A.rtab===k?'on':''}" data-act="rtab" data-k="${k}">${l}</button>`).join('')}</div>${body}`,'Reports');
+}
+
+/* ================= DRAWERS ================= */
+function drawerHtml(){
+  const d=ui.drawer;if(!d)return '';
+  if(d.t==='vehicle'){const v=d.id?vehicle(d.id):null,sel=d.conn||(v?v.connectorType:'CCS2');
+    return `<div class="dpanel"><div class="dh"><div><h2>${v?'Edit vehicle':'Add a vehicle'}</h2><p class="sm muted" style="margin-top:3px">We use the connector type to show chargers that fit.</p></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
+    <form data-form="vehicle" class="dpanel" style="width:100%;box-shadow:none;animation:none" novalidate><div class="db stack">${d.err?`<div class="banner err">${ic('alert',18)}<span>${esc(d.err)}</span></div>`:''}
+    <label class="f">Make and model<input class="in" name="model" value="${esc(d.model??(v?v.model:''))}" placeholder="Hyundai Ioniq 5"></label>
+    <label class="f">Plate number<input class="in" name="plate" value="${esc(d.plate??(v?v.plateNumber:''))}" placeholder="ABC 1234" style="text-transform:uppercase"><div class="hint">3 letters and up to 4 numbers.</div></label>
+    <div><label class="f">Connector type</label><div class="conns" style="margin-top:8px">${CONNS.map(c=>`<button type="button" class="conn ${sel===c?'on':''}" data-act="vconn" data-k="${c}"><b>${c}</b><span>${CONN_INFO[c]}</span></button>`).join('')}</div><input type="hidden" name="conn" value="${sel}"></div></div>
+    <div class="df"><button type="button" class="btn" data-act="dclose">Cancel</button><button class="btn pri">${v?'Save changes':'Add vehicle'}</button></div></form></div>`}
+  if(d.t==='change'){const r=S.res.find(x=>x.reservationID===d.id),c=charger(r.chargerID),b={chargerID:r.chargerID,day:d.day,duration:r.duration,start:d.start,except:r.reservationID},t=now();
+    return `<div class="dpanel"><div class="dh"><div><h2>Change start time</h2><p class="sm muted" style="margin-top:3px">${esc(stName(c))}, charger #${c.chargerID}. Duration (${durLabel(r.duration)}) and price (${sar(r.totalCost)}) stay the same.</p></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
+    <div class="db stack">${d.err?`<div class="banner err">${ic('alert',18)}<span>${esc(d.err)}</span></div>`:''}<div class="days">${[0,1,2].map(i=>{const x=dayStart(t)+i*DAY,dt=new Date(x);return `<button class="day ${x===d.day?'on':''}" data-act="cday" data-d="${x}"><span class="dn">${dt.getDate()}</span><span class="dl2"><b>${i===0?'Today':i===1?'Tomorrow':dt.toLocaleDateString('en-GB',{weekday:'short'})}</b><em>${dt.toLocaleDateString('en-GB',{month:'short'})}</em></span></button>`}).join('')}</div>
+    <p class="sm muted">Current time: <b style="color:var(--ink)">${dayLabel(r.startTime)}, ${fT(r.startTime)} to ${fT(r.endTime)}</b></p>${slotGrid(b,'cslot')}</div>
+    <div class="df"><button class="btn" data-act="dclose">Cancel</button><button class="btn pri" data-act="savechange" ${d.start&&d.start!==r.startTime?'':'disabled'}>${d.start&&d.start!==r.startTime?`Move to ${fT(d.start)}`:'Choose a new time'}</button></div></div>`}
+  if(d.t==='receipt'){const r=S.res.find(x=>x.reservationID===d.id),c=charger(r.chargerID),s=sessionOf(r),v=vehicle(r.vehicleID);
+    return `<div class="dpanel"><div class="dh"><div><p class="xs faint" style="font-weight:800">BOOKING RV-${r.reservationID}</p><h2>${esc(stName(c))}</h2></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
+    <div class="db"><div class="row wrap">${badge(r.status)}${badge(r.paymentStatus)}</div>
+    <dl class="dl" style="margin-top:20px"><dt>Date</dt><dd>${fDL(r.startTime)}</dd><dt>Booked time</dt><dd>${fT(r.startTime)} to ${fT(r.endTime)}</dd><dt>Charger</dt><dd>#${r.chargerID}${c?`, ${c.connectorType} ${c.powerKw} kW`:''}</dd><dt>Vehicle</dt><dd>${esc(v?v.model:'–')}</dd>
+    ${s&&r.status==='Completed'?`<dt>Checked in</dt><dd>${fT(s.startTime)}</dd><dt>Energy</dt><dd>${s.energyDelivered} kWh</dd>`:''}</dl><hr class="sep">
+    <dl class="dl"><dt>${r.duration} min × ${r.pricePerMinute.toFixed(2)} SAR</dt><dd>${sar(r.totalCost)}</dd><dt>Payment reference</dt><dd>${r.payRef}</dd>${r.refundRef?`<dt>Refund reference</dt><dd>${r.refundRef}</dd><dt>Refunded</dt><dd style="color:var(--brand7)">${sar(r.totalCost)}</dd>`:''}</dl>
+    ${r.status==='Released'?`<div class="banner warn" style="margin-top:18px">${ic('info',18)}<span>No check-in by ${fT(r.startTime+GRACE)}, so the booking was released. Payments for released bookings are not refunded.</span></div>`:''}</div></div>`}
+  if(d.t==='station'||d.t==='newstation'){const s=d.t==='station'?station(d.id):null,cs=s?S.chargers.filter(c=>c.stationID===s.stationID):[],lat=d.lat??(s?s.lat:24.72),lng=d.lng??(s?s.lng:46.66);
+    return `<div class="dpanel wide"><div class="dh"><div><h2>${s?esc(s.name):'Add a station'}</h2><p class="sm muted" style="margin-top:3px">${s?esc(s.address):'Enter the details, then place the station on the map.'}</p></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
+    <div class="db stack"><form data-form="station" class="stack" novalidate>${d.err?`<div class="banner err">${ic('alert',18)}<span>${esc(d.err)}</span></div>`:''}
+    <div class="payform"><label class="f full">Station name<input class="in" name="name" value="${esc(d.name??(s?s.name:''))}" placeholder="Revv Al Yasmin"></label><label class="f">Address<input class="in" name="address" value="${esc(d.address??(s?s.address:''))}"></label><label class="f">Area<input class="in" name="location" value="${esc(d.location??(s?s.location:''))}"></label></div>
+    <div><label class="f">Location on map</label><div class="minimap"><svg id="minimap" viewBox="0 0 ${MAP.w} ${MAP.h}" preserveAspectRatio="xMidYMid slice">${mapBase()}${S.stations.filter(x=>!s||x.stationID!==s.stationID).map(x=>`<circle cx="${mx(x.lng)}" cy="${my(x.lat)}" r="9" fill="#8a94a3" stroke="#fff" stroke-width="3"/>`).join('')}<g transform="translate(${mx(lng)} ${my(lat)}) scale(1.6)"><path d="M0 0 C -6 -10, -19 -16, -19 -28 A 19 19 0 1 1 19 -28 C 19 -16, 6 -10, 0 0z" fill="#1e5eff" stroke="#fff" stroke-width="2.5"/><circle cy="-28" r="6" fill="#fff"/></g></svg></div><div class="hint">Click the map to place the station. ${lat.toFixed(4)}, ${lng.toFixed(4)}</div><input type="hidden" name="lat" value="${lat}"><input type="hidden" name="lng" value="${lng}"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri">${s?'Save station details':'Add station'}</button></div></form>
+    ${s?`<hr class="sep"><div class="row between"><h3>Chargers</h3><span class="xs faint">Reserved and Charging are set from bookings automatically.</span></div>
+    <div class="card" style="overflow:hidden;margin-top:12px"><div class="tw"><table class="tbl"><thead><tr><th>Charger</th><th>Type</th><th class="num">Price / min</th><th>Status</th><th>In service</th></tr></thead><tbody>
+    ${cs.map(c=>{const st=chargerStatus(c);return `<tr><td><b>#${c.chargerID}</b></td><td>${c.connectorType}, ${c.chargerType} ${c.powerKw} kW</td><td class="num">${c.pricePerMinute.toFixed(2)} SAR</td><td>${badge(st)}</td><td><button class="switch ${c.outOfService?'':'on'}" data-act="oos" data-id="${c.chargerID}" aria-label="In service"></button></td></tr>`}).join('')||'<tr><td colspan="5" class="muted">No chargers yet.</td></tr>'}</tbody></table></div></div>
+    ${d.addCh?`<form data-form="charger" data-id="" class="card pad" style="margin-top:12px" novalidate><h3>Register a charger</h3>${d.cerr?`<div class="banner err" style="margin-top:10px">${ic('alert',18)}<span>${esc(d.cerr)}</span></div>`:''}${chargerFields()}<p class="xs faint" style="margin-top:8px">Current and power options follow the connector you pick, and the price fills in from the power based on Saudi public charging rates. You can still change the price.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri">Register charger</button></div></form>`:`<button class="btn" style="margin-top:12px" data-act="addch">${ic('plus',16)}Register a charger</button>`}`:''}</div>
+    ${s?`<div class="df" style="justify-content:space-between"><button class="btn danger" data-act="delstation" data-id="${s.stationID}">${ic('trash',16)}Delete station</button><button class="btn" data-act="dclose">Done</button></div>`:''}</div>`}
+  if(d.t==='user'){const u=user(d.id),vs=S.vehicles.filter(v=>v.driverID===u.userID),rs=S.res.filter(r=>r.driverID===u.userID).sort((a,b)=>b.startTime-a.startTime);
+    return `<div class="dpanel"><div class="dh"><div class="row"><div class="avatar" style="width:48px;height:48px;font-size:16px">${initials(u.name)}</div><div><h2>${esc(u.name)}</h2><p class="sm muted">${esc(u.email)}</p></div></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
+    <div class="db"><div class="row wrap">${badge(u.active?'Active':'Suspended')}<span class="tag">Joined ${new Date(u.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span></div>
+    <div class="sstats"><div><b>${rs.length}</b><span>Bookings</span></div><div><b>${rs.filter(r=>r.status==='Completed').length}</b><span>Sessions</span></div><div><b>${paid(rs).toFixed(0)}</b><span>SAR paid</span></div></div>
+    <dl class="dl" style="margin-top:20px"><dt>Phone</dt><dd>${esc(u.phone)}</dd><dt>Vehicles</dt><dd>${vs.map(v=>esc(v.model)+' ('+v.connectorType+')').join('<br>')||'None'}</dd></dl>
+    <hr class="sep"><h3>Recent bookings</h3>${rs.slice(0,6).map(r=>`<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--line2)"><div><b class="sm">${esc(stName(charger(r.chargerID)))}</b><div class="xs muted">${fD(r.startTime)}, ${fT(r.startTime)}</div></div><div class="row">${badge(r.status)}<b class="sm">${r.totalCost.toFixed(0)} SAR</b></div></div>`).join('')||'<p class="sm muted" style="margin-top:8px">No bookings yet.</p>'}</div>
+    <div class="df" style="justify-content:space-between"><button class="btn danger" data-act="deluser" data-id="${u.userID}">${ic('trash',16)}Delete account</button><button class="btn ${u.active?'':'pri'}" data-act="suspend" data-id="${u.userID}">${u.active?'Suspend account':'Activate account'}</button></div></div>`}
+  return '';
+}
+function chAuto(t){const cf=t.closest&&t.closest('form[data-form=charger]');if(!cf||!['conn','kw'].includes(t.name))return;const q=n=>cf.querySelector(`[name=${n}]`);if(t.name==='conn'){const d=CONN_DEF[t.value];q('type').value=d[0];q('kw').innerHTML=kwOpts(t.value,d[2])}q('price').value=suggestPrice(q('type').value,q('kw').value).toFixed(2)}
+const suggestPrice=(type,kw)=>{kw=+kw||0;const p=type==='AC'||kw<=60?kw*0.65/60:Math.min(kw,250)*0.70/60;return p>=.5?Math.round(p*20)/20:Math.max(.05,Math.round(p*100)/100)};
+const CONN_DEF={'CCS2':['DC',[60,120,150,350],120],'Type 2':['AC',[7,11,22],22],'CHAdeMO':['DC',[50],50],'GB/T':['DC',[60,120],60]};
+const kwOpts=(conn,sel)=>CONN_DEF[conn][1].map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k} kW</option>`).join('');
+function chargerFields(){const d=CONN_DEF.CCS2;return `<div class="chgrid">
+ <label class="f">Connector<select class="in" name="conn">${CONNS.map(x=>`<option ${x==='CCS2'?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label class="f">Current<input class="in ro" name="type" value="${d[0]}" readonly tabindex="-1" title="Set by the connector type"></label>
+ <label class="f">Power<select class="in" name="kw">${kwOpts('CCS2',d[2])}</select></label>
+ <label class="f">Price (SAR/min)<input class="in" name="price" inputmode="decimal" value="${suggestPrice(d[0],d[2]).toFixed(2)}"></label></div>`}
+
+/* ================= RENDER ================= */
+function render(){
+  chartN=0;for(const k in CH)delete CH[k];
+  const u=me();let html;
+  if(!u)html=authPage();
+  else if(u.kind==='admin'){if(!ADMIN_PAGES.includes(ui.page))ui.page='dashboard';html={dashboard:dashboardPage,stations:stationsPage,users:usersPage,reports:reportsPage}[ui.page]()}
+  else{if(ADMIN_PAGES.includes(ui.page)){ui.page='find';setTimeout(()=>toast('You do not have permission to access this page.','lock'),0)}else if(!['find','book','bookings','account'].includes(ui.page))ui.page='find';if(ui.page==='book'&&!ui.book)ui.page='find';html=topbar()+'<main>'+{find:findPage,book:bookPage,bookings:bookingsPage,account:accountPage}[ui.page]()+'</main>'}
+  $('#app').innerHTML=html;
+  const dr=$('#drawer'),dh=drawerHtml();
+  if(dh){const keep=dr.hidden?null:dr.querySelector('.db')?.scrollTop;dr.innerHTML=dh;dr.hidden=false;const p=dr.querySelector('.dpanel');if(keep!=null&&p){p.style.animation='none';const b=dr.querySelector('.db');if(b)b.scrollTop=keep}}else{dr.hidden=true;dr.innerHTML=''}
+  bindMap();tick();
+  document.querySelectorAll('image[data-tile]').forEach(im=>im.addEventListener('load',()=>{const w=im.closest('.mapwrap,.minimap');if(w)w.classList.add('tiles-on')},{once:true}));
+}
+const ADMIN_PAGES=['dashboard','stations','users','reports'];
+const go=p=>{try{history.replaceState(null,'','#'+p)}catch(e){}ui.page=p;ui.pop=null;ui.drawer=null;render();window.scrollTo(0,0)};
+function tick(){
+  const t=now();
+  document.querySelectorAll('[data-live]').forEach(el=>{const r=S.res.find(x=>x.reservationID===+el.dataset.live);if(!r||r.status!=='CheckedIn')return;const s=sessionOf(r),c=charger(r.chargerID),tot=r.endTime-s.startTime,el2=Math.min(tot,Math.max(0,t-s.startTime)),p=el2/tot;
+    el.querySelector('[data-ring]').setAttribute('stroke-dashoffset',(402*(1-p)).toFixed(1));el.querySelector('[data-pct]').textContent=Math.floor(p*100)+'%';el.querySelector('[data-kwh]').textContent=energyFor(c,el2/MIN).toFixed(2);
+    const left=Math.max(0,r.endTime-t),m=Math.floor(left/MIN),sec=Math.floor(left/1000)%60;el.querySelector('[data-left]').textContent=`${m}:${String(sec).padStart(2,'0')}`});
+  document.querySelectorAll('[data-cd]').forEach(el=>{const st=+el.dataset.cd;if(el.dataset.open==='1')return;if(t<st-EARLY)el.textContent=`Starts in ${relTime(st-t)}. Check-in opens at ${fT(st-EARLY)}.`});
+}
+function animateCount(el,to){const from=parseFloat(el.dataset.from||el.textContent)||0,t0=performance.now();el.dataset.from=to;const step=t=>{const k=Math.min(1,(t-t0)/350),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(2)+' SAR';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function confirmBox(o){$('#modal').innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><div class="mi" style="background:${o.danger?'var(--red1)':'var(--brand1)'};color:${o.danger?'var(--red)':'var(--brand7)'}">${ic(o.icon||'info',22)}</div><h2>${esc(o.title)}</h2><p class="muted" style="margin-top:8px">${o.text}</p><div class="foot"><button class="btn" data-act="mclose">${o.cancel||'Go back'}</button>${o.act?`<button class="btn ${o.danger?'danger':'pri'}" data-act="${o.act}" data-id="${o.id||''}">${esc(o.ok)}</button>`:''}</div></div>`;$('#modal').hidden=false;setTimeout(()=>$('#modal .foot .btn:last-child').focus(),20)}
+function resetBox(){const r=ui.reset,F=k=>r.fe&&r.fe[k]?`<div class="ferr">${ic('alert',14)}${esc(r.fe[k])}</div>`:'';
+  const body=r.step===1?`<h2>Reset your password</h2><p class="muted sm" style="margin-top:6px">Enter the email address you signed up with.</p><form data-form="reset" class="stack" style="margin-top:18px" novalidate><label class="f">Email address<input class="in ${r.fe&&r.fe.email?'err':''}" name="remail" type="email" placeholder="Enter your email address" value="${esc(r.email)}">${F('email')}</label><div class="foot" style="margin-top:6px"><button type="button" class="btn" data-act="mclose">Cancel</button><button class="btn pri">Continue</button></div></form>`
+  :r.step===2?`<h2>Create a new password</h2><p class="muted sm" style="margin-top:6px">For <b>${esc(r.email)}</b>. In this release the email verification step is simulated.</p><form data-form="reset" class="stack" style="margin-top:18px" novalidate><label class="f">New password<input class="in ${r.fe&&r.fe.pw?'err':''}" name="rpw" type="password" placeholder="Enter a new password" autocomplete="new-password">${F('pw')||'<div class="hint">At least 8 characters with letters and numbers.</div>'}</label><label class="f">Confirm password<input class="in ${r.fe&&r.fe.pw2?'err':''}" name="rpw2" type="password" placeholder="Enter the password again" autocomplete="new-password">${F('pw2')}</label><div class="foot" style="margin-top:6px"><button type="button" class="btn" data-act="mclose">Cancel</button><button class="btn pri">Save new password</button></div></form>`
+  :`<div class="mi" style="background:var(--brand1);color:var(--brand7)">${ic('check',22)}</div><h2>Password updated</h2><p class="muted sm" style="margin-top:6px">You can now sign in with your new password.</p><div class="foot"><button class="btn pri" data-act="mclose">Back to sign in</button></div>`;
+  $('#modal').innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${body}</div>`;$('#modal').hidden=false;const f=$('#modal input');if(f)setTimeout(()=>f.focus(),20)}
+const mclose=()=>{$('#modal').hidden=true;$('#modal').innerHTML=''};
+
+/* ================= EVENTS ================= */
+const val=(fd,k)=>String(fd.get(k)||'').trim();
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+document.addEventListener('mouseover',e=>{const h=e.target.closest('[data-hover]');const id=h?+h.dataset.hover:null;if(id===ui.hover)return;ui.hover=id;document.querySelectorAll('[data-pin]').forEach(p=>p.classList.toggle('hl',+p.dataset.pin===id||+p.dataset.pin===ui.sel))});
+document.addEventListener('mousemove',e=>{const box=e.target.closest('[data-chart]');document.querySelectorAll('[data-chart] .tip').forEach(t=>{if(!box||!box.contains(t))t.style.opacity=0});if(!box)return;const c=CH[box.dataset.chart];if(!c)return;
+  const svg=box.querySelector('svg'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.W;let best=0,bd=1e9;c.points.forEach((p,i)=>{const d=Math.abs(c.X(i)-x);if(d<bd){bd=d;best=i}});
+  const p=c.points[best],tip=box.querySelector('.tip'),px=c.X(best)/c.W*r.width;tip.innerHTML=`<div class="xs" style="opacity:.75">${esc(p.l)}</div><b>${esc(c.fmt(p.v))}</b>`;tip.style.left=px+'px';
+  if(c.bar){const bar=svg.querySelector(`[data-bar="${best}"]`);tip.style.top=(bar.getBoundingClientRect().top-r.top)+'px';svg.querySelectorAll('[data-bar]').forEach(b=>b.setAttribute('opacity',+b.dataset.bar===best?1:.55))}
+  else{const H=svg.viewBox.baseVal.height,dot=svg.querySelector('[data-dot]'),vl=svg.querySelector('[data-vl]'),max=Math.max(1,...c.points.map(q=>q.v))*1.12,y=14+(H-42)*(1-p.v/max);dot.setAttribute('cx',c.X(best));dot.setAttribute('cy',y);dot.setAttribute('opacity',1);vl.setAttribute('x1',c.X(best));vl.setAttribute('x2',c.X(best));vl.setAttribute('opacity',.35);tip.style.top=(y/H*r.height)+'px'}
+  tip.style.opacity=1});
+document.addEventListener('mouseout',e=>{const box=e.target.closest('[data-chart]');if(box&&!box.contains(e.relatedTarget)){const t=box.querySelector('.tip');if(t)t.style.opacity=0;box.querySelectorAll('[data-dot],[data-vl]').forEach(x=>x.setAttribute('opacity',0));box.querySelectorAll('[data-bar]').forEach(b=>b.setAttribute('opacity',1))}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#minimap')){const svg=$('#minimap'),r=svg.getBoundingClientRect(),sc=Math.max(MAP.w/r.width,MAP.h/r.height),ox=(r.width*sc-MAP.w)/2,oy=(r.height*sc-MAP.h)/2;const fd=new FormData(svg.closest('form'));
+    Object.assign(ui.drawer,{name:val(fd,'name'),address:val(fd,'address'),location:val(fd,'location'),lng:+unmx((e.clientX-r.left)*sc-ox).toFixed(5),lat:+unmy((e.clientY-r.top)*sc-oy).toFixed(5)});render();return}
+  if(e.target.id==='drawer'){ui.drawer=null;render();return}
+  if(e.target.id==='modal'){mclose();return}
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const b=e.target.closest('[data-act]');
+  if(!b){if(ui.pop&&!e.target.closest('.pop')){ui.pop=null;render()}return}
+  if(b.disabled)return;
+  if(b.closest('#map')&&$('#map').dataset.justDragged)return;
+  const a=b.dataset.act,id=b.dataset.id,R=()=>{save();render()};
+  switch(a){
+  case 'authmode':ui.authMode=b.dataset.m;ui.authErr='';ui.af={};ui.fe={};ui.showPw=false;render();break;
+  case 'togglepw':{const inp=b.parentNode.querySelector('input');ui.showPw=!ui.showPw;inp.type=ui.showPw?'text':'password';b.innerHTML=ic(ui.showPw?'eyeoff':'eye',19);b.setAttribute('aria-label',ui.showPw?'Hide password':'Show password');inp.focus();break}
+  case 'forgot':ui.reset={step:1,email:($('input[name=email]')||{}).value||''};resetBox();break;
+
+  case 'logout':$('#toasts').innerHTML='';S.auth.userID=null;ui.authMode='login';ui.pop=null;ui.drawer=null;ui.book=null;ui.sel=null;ui.page='find';R();window.scrollTo(0,0);break;
+  case 'pop':ui.pop=ui.pop===b.dataset.k?null:b.dataset.k;render();break;
+  case 'readall':S.notes.forEach(n=>{if(n.uid===S.auth.userID)n.read=true});R();break;
+  case 'ftog':ui.f[b.dataset.k]=!ui.f[b.dataset.k];render();break;
+  case 'sel':{ui.sel=id?+id:null;if(ui.sel)ui.mapFull=false;const s=ui.sel&&station(ui.sel);render();if(s)flyTo(mx(s.lng),my(s.lat)-40,Math.max(ui.map.z,1.6));const sd=$('.side');if(sd)sd.scrollTop=0;break}
+  case 'zoom':ui.map.z=Math.min(3.5,Math.max(.8,ui.map.z*(+b.dataset.d>0?1.3:1/1.3)));applyMap();break;
+  case 'mapfull':ui.mapFull=!ui.mapFull;render();break;
+  case 'locate':flyTo(mx(HOME.lng),my(HOME.lat),1.5);break;
+  case 'book':{const c=charger(+id),v=myVehicles().find(x=>x.connectorType===c.connectorType),d0=dayStart(now());ui.book={chargerID:+id,vehicleID:v.vehicleID,day:d0,start:null,duration:60,step:1};const first=slotsFor(ui.book).find(s=>!s.busy);if(first)ui.book.start=first.x;else{ui.book.day=d0+DAY;const f2=slotsFor(ui.book).find(s=>!s.busy);ui.book.start=f2?f2.x:null}go('book');break}
+  case 'bexit':{const sid=charger(ui.book.chargerID).stationID;ui.book=null;ui.sel=sid;go('find');break}
+  case 'bveh':ui.book.vehicleID=+id;render();break;
+  case 'bday':{ui.book.day=+b.dataset.d;const s=slotsFor(ui.book).find(x=>!x.busy);ui.book.start=s?s.x:null;ui.book.err='';render();break}
+  case 'bdur':{const old=calculateTotalCost(ui.book.duration,charger(ui.book.chargerID).pricePerMinute);ui.book.duration=+b.dataset.m;const sl=slotsFor(ui.book);if(ui.book.start!=null&&(sl.find(x=>x.x===ui.book.start)||{}).busy!==false){const s=sl.find(x=>!x.busy);ui.book.start=s?s.x:null}ui.book.err='';render();const el=$('[data-count]');if(el){el.dataset.from=old;animateCount(el,+el.dataset.count)}break}
+  case 'bslot':ui.book.start=+b.dataset.t;ui.book.err='';render();break;
+  case 'bnext':{const bk=ui.book,c=charger(bk.chargerID),v=vehicle(bk.vehicleID),t=now(),end=bk.start+bk.duration*MIN;
+    const err=bk.start==null?'Choose a start time.':bk.start<t?'This start time has passed. Choose a later time.':v.connectorType!==c.connectorType?`Your ${esc(v.model)} uses ${v.connectorType}, but this charger is ${c.connectorType}.`:c.outOfService?'This charger is out of service. Choose another charger.':'';
+    if(err){bk.err=err;render();break}
+    const ov=overlaps(c.chargerID,bk.start,end);if(ov){bk.err=`This time overlaps a booking from ${fT(ov.startTime)} to ${fT(ov.endTime)}. Pick another time, or <button class="link" data-act="bexit">choose another charger</button>.`;render();break}
+    const own=driverOverlap(S.auth.userID,bk.start,end);if(own){bk.err=`You already have a booking from ${fT(own.startTime)} to ${fT(own.endTime)}.`;render();break}
+    bk.err='';bk.step=2;render();window.scrollTo(0,0);break}
+  case 'bstep':ui.book.step=+b.dataset.s;ui.book.payErr='';ui.book.fe='';render();window.scrollTo(0,0);break;
+  case 'paycancel':{const sid=charger(ui.book.chargerID).stationID;ui.book=null;ui.sel=sid;go('find');toast('Payment cancelled. No booking was made.','info');break}
+  case 'btab':ui.btab=b.dataset.k;render();break;
+  case 'pastf':ui.pastF=b.dataset.k;render();break;
+  case 'receipt':ui.drawer={t:'receipt',id:+id};render();break;
+  case 'dclose':ui.drawer=null;render();break;
+  case 'mclose':mclose();if(ui.reset){const s3=ui.reset.step===3;ui.reset=null;if(s3)render()}break;
+  case 'checkin':{const r=S.res.find(x=>x.reservationID===+id);confirmBox({icon:'bolt',title:'Check in and start charging?',text:`Plug in at charger #${r.chargerID}. Charging stops automatically at <b>${fT(r.endTime)}</b>.`,ok:'Check in',act:'docheckin',id});break}
+  case 'docheckin':{const r=S.res.find(x=>x.reservationID===+id),t=now();mclose();
+    if(r.status!=='Confirmed'){toast('This booking can no longer be checked in.','alert');render();break}
+    if(t<r.startTime-EARLY||t>r.startTime+GRACE){toast(`Check-in is open from ${fT(r.startTime-EARLY)} to ${fT(r.startTime+GRACE)}.`,'info');break}
+    r.status='CheckedIn';S.sessions.push({sessionID:++S.seq.ses,reservationID:r.reservationID,startTime:t,endTime:null,energyDelivered:0});
+    notify(r.driverID,`You checked in at ${stName(charger(r.chargerID))}. Charging stops at ${fT(r.endTime)}.`);R();toast('Checked in. Charging has started.','bolt');break}
+  case 'change':{const r=S.res.find(x=>x.reservationID===+id);ui.drawer={t:'change',id:r.reservationID,day:dayStart(Math.max(r.startTime,now())),start:null};render();break}
+  case 'cday':ui.drawer.day=+b.dataset.d;ui.drawer.start=null;ui.drawer.err='';render();break;
+  case 'cslot':ui.drawer.start=+b.dataset.t;ui.drawer.err='';render();break;
+  case 'savechange':{const d=ui.drawer,r=S.res.find(x=>x.reservationID===d.id);
+    if(r.status!=='Confirmed'||now()>=r.startTime){ui.drawer=null;render();toast('This booking can no longer be changed.','alert');break}
+    if(!d.start||d.start<now()){d.err='Choose a start time in the future.';render();break}
+    const end=d.start+r.duration*MIN;if(overlaps(r.chargerID,d.start,end,r.reservationID)||driverOverlap(r.driverID,d.start,end,r.reservationID)){d.err='That time overlaps another booking. Choose another time.';render();break}
+    r.startTime=d.start;r.endTime=end;notify(r.driverID,`Your booking RV-${r.reservationID} now starts ${dayLabel(r.startTime).toLowerCase()==='today'?'today':dayLabel(r.startTime)} at ${fT(r.startTime)}. Duration and price are the same.`);ui.drawer=null;R();toast(`Moved to ${fT(r.startTime)}.`,'clock');break}
+  case 'cancel':{const r=S.res.find(x=>x.reservationID===+id);confirmBox({icon:'refund',danger:true,title:'Cancel this booking?',text:`Your booking on ${dayLabel(r.startTime)} at ${fT(r.startTime)} will be cancelled and <b>${sar(r.totalCost)}</b> refunded to your card.`,ok:'Cancel and refund',cancel:'Keep booking',act:'docancel',id});break}
+  case 'docancel':{const r=S.res.find(x=>x.reservationID===+id);mclose();
+    if(r.status!=='Confirmed'||now()>=r.startTime){toast('This booking can no longer be cancelled.','alert');render();break}
+    const rf=PaymentGateway.refund(r.payRef,r.totalCost);if(rf.status!=='success'){toast('The refund failed. Your booking is still active.','alert');break}
+    r.status='Cancelled';r.paymentStatus='Refunded';r.refundRef=rf.refundRef;r.cancelledAt=now();notify(r.driverID,`Booking RV-${r.reservationID} was cancelled. ${sar(r.totalCost)} was refunded (reference ${rf.refundRef}).`);R();toast(`Cancelled. ${sar(r.totalCost)} refunded.`,'refund');break}
+  case 'vehicle':ui.drawer={t:'vehicle',id:id?+id:null};ui.pop=null;render();break;
+  case 'vconn':{const f=b.closest('form'),fd=new FormData(f);Object.assign(ui.drawer,{conn:b.dataset.k,model:val(fd,'model'),plate:val(fd,'plate')});render();break}
+  case 'delvehicle':if(S.res.some(r=>r.vehicleID===+id&&live(r))){toast('This vehicle has an active booking.','alert');break}confirmBox({icon:'trash',danger:true,title:'Remove this vehicle?',text:'You will no longer see chargers for its connector unless another vehicle uses it.',ok:'Remove vehicle',act:'dodelvehicle',id});break;
+  case 'dodelvehicle':S.vehicles=S.vehicles.filter(v=>v.vehicleID!==+id);mclose();R();toast('Vehicle removed.');break;
+  /* admin */
+  case 'range':ui.a.range=+b.dataset.k;render();break;
+  case 'gorec':ui.a.rtab='records';go('reports');break;
+  case 'stdrawer':ui.drawer={t:'station',id:+id};render();break;
+  case 'newstation':ui.drawer={t:'newstation'};render();break;
+  case 'addch':ui.drawer.addCh=true;ui.drawer.cerr='';render();break;
+  case 'oos':{const c=charger(+id);if(!c.outOfService&&S.res.some(r=>r.chargerID===c.chargerID&&r.status==='CheckedIn')){toast('A driver is charging now. Try again after the session.','alert');break}c.outOfService=!c.outOfService;R();toast(c.outOfService?`Charger #${c.chargerID} is out of service.`:`Charger #${c.chargerID} is back in service.`,c.outOfService?'alert':'check');break}
+  case 'delstation':{const s=station(+id),cs=S.chargers.filter(c=>c.stationID===s.stationID).map(c=>c.chargerID);
+    if(S.res.some(r=>cs.includes(r.chargerID)&&live(r))){confirmBox({icon:'alert',danger:true,title:'This station is still in use',text:`${esc(s.name)} has upcoming or active bookings. You can delete a station only when it has none.`,cancel:'OK'});break}
+    confirmBox({icon:'trash',danger:true,title:'Delete this station?',text:`${esc(s.name)} and its ${cs.length} chargers will be removed. Past records stay in reports.`,ok:'Delete station',act:'dodelstation',id});break}
+  case 'dodelstation':S.stations=S.stations.filter(s=>s.stationID!==+id);S.chargers=S.chargers.filter(c=>c.stationID!==+id);mclose();ui.drawer=null;R();toast('Station deleted.');break;
+  case 'udrawer':ui.drawer={t:'user',id:+id};render();break;
+  case 'suspend':{const u=user(+id);u.active=!u.active;R();toast(u.active?`${u.name} is active again.`:`${u.name} is suspended.`,u.active?'check':'alert');break}
+  case 'deluser':{const u=user(+id);if(S.res.some(r=>r.driverID===u.userID&&live(r))){confirmBox({icon:'alert',danger:true,title:'This driver has active bookings',text:'Suspend the account instead, or wait until the bookings end.',cancel:'OK'});break}
+    confirmBox({icon:'trash',danger:true,title:'Delete this account?',text:`${esc(u.name)}'s account and vehicles will be deleted. Past records stay in reports.`,ok:'Delete account',act:'dodeluser',id});break}
+  case 'dodeluser':S.users=S.users.filter(u=>u.userID!==+id);S.vehicles=S.vehicles.filter(v=>v.driverID!==+id);mclose();ui.drawer=null;R();toast('Account deleted.');break;
+  case 'uf':ui.a.uf=b.dataset.k;ui.a.up=0;render();break;
+  case 'usort':{const k=b.dataset.k;ui.a.us=ui.a.us.k===k?{k,d:-ui.a.us.d}:{k,d:k==='name'?1:-1};render();break}
+  case 'upage':ui.a.up+=+b.dataset.d;render();break;
+  case 'rpage':ui.a.rp+=+b.dataset.d;render();break;
+  case 'rtab':ui.a.rtab=b.dataset.k;render();break;
+  case 'period':ui.a.period=b.dataset.k;render();break;
+  case 'csv':{const rows=rowsFor(ui.a.period),csv=['Period,Bookings,Sessions,Charging minutes,Energy kWh,Revenue SAR',...rows.map(r=>[`"${r.l}"`,r.all,r.done,r.mins,r.kwh.toFixed(0),r.rev.toFixed(2)].join(','))].join('\n');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(csv).then(()=>toast('Report copied. Paste it into Excel.','copy'),()=>toast('Copying is not allowed here.','alert'));else toast('Copying is not allowed here.','alert');break}
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(t.closest('form[data-form=login],form[data-form=signup]')&&ui.fe&&ui.fe[t.name]){delete ui.fe[t.name];t.classList.remove('err');const fe=t.closest('label').querySelector('.ferr');if(fe)fe.remove()}
+  const keep=id=>{const p=t.selectionStart;render();const n=document.getElementById(id);if(n){n.focus();n.setSelectionRange(p,p)}};
+  if(t.id==='q'){ui.f.q=t.value;const L=searchStations();$('#slist').innerHTML=stationList(L);$('#rcount').textContent=plural(L.length,'station')+' near you';$('#pins').innerHTML=stationPins(L);return}
+  if(t.dataset.range){ui.f[t.dataset.range]=+t.value;if(t.dataset.range==='dist')$('#dv').textContent=`Up to ${t.value} km`;else $('#pv').textContent=+t.value>=2?'Any price':`Up to ${(+t.value).toFixed(2)} SAR`;const L=searchStations();$('#slist').innerHTML=stationList(L);$('#rcount').textContent=plural(L.length,'station')+' near you';$('#pins').innerHTML=stationPins(L);return}
+  if(t.id==='uq'){ui.a.uq=t.value;ui.a.up=0;keep('uq');return}
+  if(t.id==='rq'){ui.a.rq=t.value;ui.a.rp=0;keep('rq');return}
+  if(t.id==='sq'){ui.a.sq=t.value;keep('sq');return}
+  if(t.dataset.card){const k=t.dataset.card;let v=t.value;
+    if(k==='number'){v=v.replace(/\D/g,'').slice(0,16);t.value=v.replace(/(.{4})/g,'$1 ').trim();const sh=(v+'•'.repeat(16-v.length)).replace(/(.{4})/g,'$1 ').trim();$('#cnum').textContent=sh;$('#cbrand').textContent=/^4/.test(v)?'VISA':/^(5[1-5]|2[2-7])/.test(v)?'Mastercard':v?'Card':''}
+    if(k==='exp'){v=v.replace(/\D/g,'').slice(0,4);t.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v;$('#cexp').textContent=t.value||'MM/YY'}
+    if(k==='cvc')t.value=v.replace(/\D/g,'').slice(0,3);
+    if(k==='name')$('#cname').textContent=(v||'YOUR NAME').toUpperCase();
+    t.classList.remove('err');return}
+});
+document.addEventListener('change',e=>{const t=e.target;chAuto(t);if(t.dataset.rf){ui.a[t.dataset.rf]=t.value;ui.a.rp=0;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden)mclose();else if(ui.drawer){ui.drawer=null;render()}else if(ui.pop){ui.pop=null;render()}}});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  const fd=new FormData(f),k=f.dataset.form;
+  if(k==='login'||k==='signup')ui.af={name:val(fd,'name'),phone:val(fd,'phone'),email:val(fd,'email')};
+  if(k==='reset'){const r=ui.reset;r.fe={};
+    if(r.step===1){const em=val(fd,'remail').toLowerCase();r.email=em;
+      if(!em)r.fe.email='Please enter your email address.';else if(!emailOk(em))r.fe.email='Please enter a valid email address.';else if(!S.users.some(x=>x.kind==='driver'&&x.email.toLowerCase()===em))r.fe.email='No driver account uses this email address.';
+      if(!r.fe.email)r.step=2;return resetBox()}
+    const p1=String(fd.get('rpw')||''),p2=String(fd.get('rpw2')||'');
+    if(!p1)r.fe.pw='Please enter a new password.';else if(p1.length<8||!/[a-z]/i.test(p1)||!/\d/.test(p1))r.fe.pw='Password must be at least 8 characters and include letters and numbers.';
+    if(!r.fe.pw&&p1!==p2)r.fe.pw2='The passwords do not match.';
+    if(r.fe.pw||r.fe.pw2)return resetBox();
+    const usr=S.users.find(x=>x.email.toLowerCase()===r.email);usr.password=hashPw(p1);save();r.step=3;ui.af.email=r.email;return resetBox()}
+  if(k==='login'){const em=val(fd,'email').toLowerCase(),pw=String(fd.get('password')||''),fe={};
+    if(!em)fe.email='Please enter your email address.';else if(!emailOk(em))fe.email='Please enter a valid email address.';
+    if(!pw)fe.password='Please enter your password.';
+    ui.fe=fe;ui.authErr='';if(fe.email||fe.password)return render();
+    ui.authBusy=true;render();
+    setTimeout(()=>{ui.authBusy=false;const u=S.users.find(x=>x.email.toLowerCase()===em);
+      if(!u||u.password!==hashPw(pw)){ui.authErr='Invalid email or password. Please try again.';render();const p=$('input[name=password]');if(p)p.focus();return}
+      if(!u.active){ui.authErr='This account is suspended. Contact Revv support to reactivate it.';return render()}
+      S.auth.userID=u.userID;ui.authErr='';ui.af={};ui.fe={};ui.showPw=false;ui.page=u.kind==='admin'?'dashboard':'find';save();render();toast(`Welcome back, ${u.name.split(' ')[0]}.`,'user')},700);return}
+  if(k==='signup'){const name=val(fd,'name'),phone=val(fd,'phone'),em=val(fd,'email').toLowerCase(),pw=String(fd.get('password')||''),fe={};
+    if(!name)fe.name='Please enter your full name.';
+    if(!phone)fe.phone='Please enter your phone number.';else if(!/^05\d{8}$/.test(phone))fe.phone='Please enter a valid Saudi phone number, for example 05XXXXXXXX.';
+    if(!em)fe.email='Please enter your email address.';else if(!emailOk(em))fe.email='Please enter a valid email address.';else if(S.users.some(x=>x.email.toLowerCase()===em))fe.email='An account with this email already exists. Sign in instead.';
+    if(!pw)fe.password='Please enter a password.';else if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))fe.password='Password must be at least 8 characters and include letters and numbers.';
+    ui.fe=fe;ui.authErr='';if(Object.keys(fe).length)return render();
+    ui.authBusy=true;render();
+    setTimeout(()=>{ui.authBusy=false;const u={userID:++S.seq.user,kind:'driver',name,email:em,phone,password:hashPw(pw),active:true,created:now()};S.users.push(u);
+      S.auth.userID=u.userID;notify(u.userID,'Welcome to Revv. Add your vehicle to see chargers that fit it.');ui.af={};ui.fe={};ui.showPw=false;ui.page='find';save();render();toast('Account created.','check')},700);return}
+  if(k==='profile'){const u=me(),name=val(fd,'name'),phone=val(fd,'phone'),em=val(fd,'email').toLowerCase();
+    const err=!name||!phone||!em?'Fill in all the fields.':!emailOk(em)?'Enter an email like name@example.com.':!/^05\d{8}$/.test(phone)?'Enter a valid Saudi phone number, for example 05XXXXXXXX.':S.users.some(x=>x.userID!==u.userID&&x.email.toLowerCase()===em)?'Another account already uses this email.':'';
+    if(err)return toast(err,'alert');Object.assign(u,{name,phone,email:em});save();render();toast('Changes saved.');return}
+  if(k==='vehicle'){const d=ui.drawer,model=val(fd,'model'),plate=val(fd,'plate').toUpperCase().replace(/\s+/g,' '),conn=val(fd,'conn');Object.assign(d,{model,plate,conn});
+    const err=!model||!plate?'Enter the make and model and the plate number.':!/^[A-Z]{3} ?\d{1,4}$/.test(plate)?'Enter the plate as 3 letters and up to 4 numbers, for example ABC 1234.':S.vehicles.some(v=>v.vehicleID!==d.id&&v.plateNumber.replace(/\s/g,'')===plate.replace(/\s/g,''))?'This plate number is already registered.':'';
+    if(err){d.err=err;return render()}
+    const first=!myVehicles().length;
+    if(d.id)Object.assign(vehicle(d.id),{model,plateNumber:plate,connectorType:conn});else S.vehicles.push({vehicleID:++S.seq.veh,driverID:S.auth.userID,model,plateNumber:plate,connectorType:conn});
+    ui.drawer=null;save();render();toast(first?'Vehicle added. Here are the chargers that fit it.':'Vehicle saved.','car');return}
+  if(k==='pay'){const b=ui.book,c=charger(b.chargerID),end=b.start+b.duration*MIN,total=calculateTotalCost(b.duration,c.pricePerMinute);
+    const card={holder:fd.get('holder'),number:fd.get('number'),exp:fd.get('exp'),cvc:fd.get('cvc')};b.card={holder:card.holder,number:card.number,exp:card.exp};
+    const pre=PaymentGateway.validate(card);if(pre){b.payErr=pre;b.fe=/16 digits|number/i.test(pre)?'number':/expir|MM/i.test(pre)?'exp':/CVC/i.test(pre)?'cvc':'';return render()}
+    if(overlaps(c.chargerID,b.start,end)||b.start<now()){b.step=1;b.err='This time was taken or has passed while you were paying. You were not charged. Pick another time.';return render()}
+    b.processing=true;b.payErr='';b.fe='';render();
+    setTimeout(()=>{const res=PaymentGateway.processPayment(total,card);b.processing=false;
+      if(res.status!=='success'){b.payErr=res.reason;return render()}
+      const r=addRes({driverID:S.auth.userID,chargerID:c.chargerID,vehicleID:b.vehicleID,startTime:b.start,duration:b.duration,status:'Confirmed',createdAt:now()});r.payRef=res.transactionRef;
+      notify(S.auth.userID,`Booking and payment confirmed: ${stName(c)}, ${dayLabel(r.startTime)} ${fT(r.startTime)} to ${fT(r.endTime)}. You paid ${sar(r.totalCost)}.`);
+      b.resID=r.reservationID;b.step=4;b.card=null;save();render();window.scrollTo(0,0)},1300);return}
+  if(k==='station'){const d=ui.drawer,id=d.t==='station'?d.id:null,name=val(fd,'name'),address=val(fd,'address'),location=val(fd,'location'),lat=parseFloat(fd.get('lat')),lng=parseFloat(fd.get('lng'));Object.assign(d,{name,address,location,lat,lng});
+    const err=!name||!address||!location?'Enter the station name, address and area.':!(lat>24&&lat<25.5&&lng>46&&lng<47.5)?'Place the station inside Riyadh on the map.':S.stations.some(s=>s.stationID!==id&&s.name.toLowerCase()===name.toLowerCase())?'A station with this name already exists.':'';
+    if(err){d.err=err;return render()}
+    if(id){Object.assign(station(id),{name,address,location,lat,lng});ui.drawer={t:'station',id};save();render();toast('Station details saved.')}
+    else{const ns={stationID:++S.seq.st,name,address,location,lat,lng};S.stations.push(ns);ui.drawer={t:'station',id:ns.stationID,addCh:true};save();render();toast('Station added. Now register its chargers.','station')}return}
+  if(k==='charger'){const d=ui.drawer,st=d.id,kw=parseFloat(fd.get('kw')),price=parseFloat(fd.get('price'));
+    const err=!(kw>=3&&kw<=400)?'Power must be between 3 and 400 kW.':!(price>0&&price<=10)?'Price per minute must be between 0.01 and 10 SAR.':'';
+    if(err){d.cerr=err;render();return}
+    const o={connectorType:val(fd,'conn'),chargerType:val(fd,'type'),powerKw:kw,pricePerMinute:r2(price)};
+    {const ids=S.chargers.filter(c=>c.stationID===st).map(c=>c.chargerID);S.chargers.push({chargerID:ids.length?Math.max(...ids)+1:st*100+1,stationID:st,outOfService:false,...o});d.addCh=false;d.cerr=''}
+    save();render();toast('Charger registered. Drivers can book it now.','plug');return}
+});
+
+/* ================= START ================= */
+if(!load())seed();
+const h0=(location.hash||'').slice(1);if(h0)ui.page=h0;
+window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(p&&p!==ui.page){ui.page=p;ui.drawer=null;render()}});
+sweep();render();
+setInterval(tick,1000);
+setInterval(()=>{const ch=sweep();const a=document.activeElement,busy=a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName);if(ch&&!busy&&!ui.drawer&&$('#modal').hidden&&ui.page!=='book')render()},15000);
+</script>
+</body>
+</html>
