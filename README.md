@@ -57,4 +57,4 @@ Payment is simulated. Any 16-digit card number is accepted, and `4000 0000 0000 
 
 ## Release
 
-Version: v1.0. This first release includes a functional system with the core features implemented and ready for testing. 
+Version 1.0 (First Release). This release delivers a fully functional version of the Revv system, implementing the core features for both drivers and system administrators. It is ready for user testing and evaluation.
