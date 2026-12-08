@@ -46,7 +46,7 @@ Payment is simulated. Any 16-digit card number is accepted, and `4000 0000 0000 
 
 ## Team Members
 
-- Tuqa Yasir Bamuhriz (Leader)
+- Tuqa Yasir Bamuhriz 
 - Marwah Saleh Alanzi
 - Lujain Nasser Alothman
 - Jomanh Abdullah Alhuways
@@ -57,4 +57,4 @@ Payment is simulated. Any 16-digit card number is accepted, and `4000 0000 0000 
 
 ## Release
 
-Version: v1.0. This first release includes a functional system with the core features implemented and ready for testing. AI tools were used to help build this release, and the team reviewed and tested it.
+Version: v1.0. This first release includes a functional system with the core features implemented and ready for testing. 
