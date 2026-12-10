@@ -6,6 +6,8 @@
 <title>Revv – Charging Station Locator and Booking System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" async></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -396,6 +398,8 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 .mmctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.14);overflow:hidden}
 .mmctl button{width:34px;height:34px;border:0;background:#fff;display:grid;place-items:center;color:var(--ink);cursor:pointer}.mmctl button+button{border-top:1px solid var(--line2)}.mmctl button:hover{background:var(--sunk)}
 .coord{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--ink2);background:var(--sunk);border-radius:10px;padding:9px 12px}.coord .ic{color:var(--brand)}
+#lmap{position:absolute;inset:0;cursor:crosshair}#lmap .leaflet-container{font-family:inherit}
+.lpin{background:none;border:0}.minimap .leaflet-control-zoom a{width:34px;height:34px;line-height:34px}
 </style>
 </head>
 <body>
@@ -1012,10 +1016,10 @@ function drawerHtml(){
     return `<div class="dpanel wide"><div class="dh"><div><h2>${s?esc(s.name):'Add a station'}</h2><p class="sm muted" style="margin-top:3px">${s?esc(s.address):'Enter the details, then place the station on the map.'}</p></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
     <div class="db stack"><form data-form="station" class="stack" style="--gap:22px" novalidate>${d.err?`<div class="banner err">${ic('alert',18)}<span>${esc(d.err)}</span></div>`:''}
     <section class="fsec"><div class="fsh"><span class="fsn">1</span><div><h3>Station details</h3><p class="xs muted">The name drivers see in the app.</p></div></div>
-    <div class="payform"><label class="f full">Station name<input class="in" name="name" value="${esc(d.name??(s?s.name:''))}" placeholder="e.g. Revv Al Yasmin"></label><label class="f">Street address<input class="in" name="address" value="${esc(d.address??(s?s.address:''))}" placeholder="e.g. Anas Ibn Malik Rd"></label><label class="f">Area<input class="in" name="location" value="${esc(d.location??(s?s.location:''))}" placeholder="Filled from the map"></label></div></section>
-    <section class="fsec"><div class="fsh"><span class="fsn">2</span><div><h3>Location</h3><p class="xs muted">Zoom in, then click the exact spot. Grey dots are existing stations.</p></div></div>
+    <div class="payform"><label class="f full">Station name<input class="in" name="name" value="${esc(d.name??(s?s.name:''))}" placeholder="e.g. Revv Al Yasmin"></label><label class="f">Street address<input class="in" name="address" value="${esc(d.address??(s?s.address:''))}" placeholder="e.g. Anas Ibn Malik Rd"></label><label class="f">Area<input class="in" name="location" value="${esc(d.location??(s?s.location:''))}" placeholder="e.g. Al Yasmin"></label></div></section>
+    <section class="fsec"><div class="fsh"><span class="fsn">2</span><div><h3>Location</h3><p class="xs muted">Zoom in with the mouse wheel or by pinching, then click the exact spot. You can also drag the pin. Grey dots are existing stations.</p></div></div>
     ${minimapHtml(d,lat,lng,s)}
-    <div class="coord">${ic('pin',16)}<span><b>${esc((d.location??(s?s.location:''))||nearestArea(lat,lng)||'Riyadh')}</b> · ${lat.toFixed(5)}, ${lng.toFixed(5)}</span></div>
+    <div class="coord">${ic('pin',16)}<span id="coordtxt">${lat.toFixed(5)}, ${lng.toFixed(5)}</span></div>
     <input type="hidden" name="lat" value="${lat}"><input type="hidden" name="lng" value="${lng}"></section>
     <div class="row" style="justify-content:flex-end"><button class="btn pri lg">${s?'Save station details':'Add station'}</button></div></form>
     ${s?`<hr class="sep"><div class="row between"><h3>Chargers</h3><span class="xs faint">Reserved and Charging are set from bookings automatically.</span></div>
@@ -1037,12 +1041,42 @@ const suggestPrice=(type,kw)=>{kw=+kw||0;const p=type==='AC'||kw<=60?kw*0.65/60:
 const CONN_DEF={'CCS2':['DC',[60,120,150,350],120],'Type 2':['AC',[7,11,22],22],'CHAdeMO':['DC',[50],50],'GB/T':['DC',[60,120],60]};
 const kwOpts=(conn,sel)=>CONN_DEF[conn][1].map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k} kW</option>`).join('');
 function minimapHtml(d,lat,lng,s){
+  if(window.L)return `<div class="minimap" style="height:380px"><div id="lmap" data-lat="${lat}" data-lng="${lng}"></div></div>`;
   if(!d.mm)d.mm={cx:mx(lng),cy:my(lat),z:s?3:1.4};
   const m=d.mm,vw=MAP.w/m.z,vh=MAP.h/m.z,k=1/m.z;
   return `<div class="minimap"><svg id="minimap" viewBox="${m.cx-vw/2} ${m.cy-vh/2} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice">${mapBase()}
   ${S.stations.filter(x=>!s||x.stationID!==s.stationID).map(x=>`<circle cx="${mx(x.lng)}" cy="${my(x.lat)}" r="${8*k}" fill="#6b7480" stroke="#fff" stroke-width="${3*k}"><title>${esc(x.name)}</title></circle>`).join('')}
   <g transform="translate(${mx(lng)} ${my(lat)}) scale(${1.25*k})" style="pointer-events:none"><ellipse cx="0" cy="1" rx="8" ry="3" fill="rgba(0,0,0,.25)"/><path d="M0 0 C -6 -10, -19 -16, -19 -28 A 19 19 0 1 1 19 -28 C 19 -16, 6 -10, 0 0z" fill="#1e5eff" stroke="#fff" stroke-width="2.5"/><circle cy="-28" r="6" fill="#fff"/></g></svg>
   <div class="mmctl"><button type="button" data-act="mmzoom" data-d="1" aria-label="Zoom in">${ic('plus',16)}</button><button type="button" data-act="mmzoom" data-d="-1" aria-label="Zoom out">${ic('minus',16)}</button><button type="button" data-act="mmpin" aria-label="Center on the pin" title="Center on the pin">${ic('locate',16)}</button></div></div>`;
+}
+function initLmap(){
+  const el=document.getElementById('lmap');if(!el||!window.L)return;
+  const d=ui.drawer,lat=+el.dataset.lat,lng=+el.dataset.lng,isNew=d.t==='newstation'&&d.lat==null;
+  const v=d.lv||{lat,lng,z:isNew?11:16};
+  const map=L.map(el,{zoomControl:true,attributionControl:true}).setView([v.lat,v.lng],v.z);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  const s=d.t==='station'?station(d.id):null;
+  S.stations.filter(x=>!s||x.stationID!==s.stationID).forEach(x=>L.circleMarker([x.lat,x.lng],{radius:6,color:'#fff',weight:2,fillColor:'#6b7480',fillOpacity:1}).bindTooltip(x.name).addTo(map));
+  const icon=L.divIcon({className:'lpin',iconSize:[30,40],iconAnchor:[15,40],html:'<svg width="30" height="40" viewBox="-20 -49 40 50"><path d="M0 0 C -6 -10, -19 -16, -19 -28 A 19 19 0 1 1 19 -28 C 19 -16, 6 -10, 0 0z" fill="#1e5eff" stroke="#fff" stroke-width="2.5"/><circle cy="-28" r="6" fill="#fff"/></svg>'});
+  const mk=L.marker([lat,lng],{icon,draggable:true}).addTo(map);
+  const save=()=>{const c=map.getCenter();d.lv={lat:c.lat,lng:c.lng,z:map.getZoom()}};
+  map.on('moveend',save);
+  const place=(p)=>{const la=+p.lat.toFixed(6),ln=+p.lng.toFixed(6);d.lat=la;d.lng=ln;mk.setLatLng([la,ln]);
+    const f=el.closest('form');f.querySelector('[name=lat]').value=la;f.querySelector('[name=lng]').value=ln;
+    const t=document.getElementById('coordtxt');if(t)t.textContent=`${la.toFixed(5)}, ${ln.toFixed(5)}`;reverseFill(la,ln,f)};
+  map.on('click',e=>place(e.latlng));mk.on('dragend',()=>place(mk.getLatLng()));
+  setTimeout(()=>map.invalidateSize(),60);setTimeout(()=>map.invalidateSize(),320);
+}
+let revSeq=0;
+function reverseFill(lat,lng,f){
+  const my=++revSeq,t=document.getElementById('coordtxt');if(t)t.textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)} · finding the area…`;
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&accept-language=en`).then(r=>r.json()).then(j=>{
+    if(my!==revSeq)return;const a=j.address||{},area=a.suburb||a.neighbourhood||a.quarter||a.city_district||a.district||'',road=a.road||'';
+    const L1=f.querySelector('[name=location]'),A1=f.querySelector('[name=address]'),d=ui.drawer;
+    if(area&&(!L1.value.trim()||L1.value===d.autoArea)){L1.value=area;d.autoArea=area;d.location=area}
+    if(road&&(!A1.value.trim()||A1.value===d.autoRoad)){const v=road+(area?', '+area:'');A1.value=v;d.autoRoad=v;d.address=v}
+    if(t)t.textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)}${area?' · '+area:''}`;
+  }).catch(()=>{if(my===revSeq&&t)t.textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)}`});
 }
 function chargerFields(){const d=CONN_DEF.CCS2;return `<div class="chgrid">
  <label class="f">Connector<select class="in" name="conn">${CONNS.map(x=>`<option ${x==='CCS2'?'selected':''}>${x}</option>`).join('')}</select></label>
@@ -1060,7 +1094,7 @@ function render(){
   $('#app').innerHTML=html;
   const dr=$('#drawer'),dh=drawerHtml();
   if(dh){const keep=dr.hidden?null:dr.querySelector('.db')?.scrollTop;dr.innerHTML=dh;dr.hidden=false;const p=dr.querySelector('.dpanel');if(keep!=null&&p){p.style.animation='none';const b=dr.querySelector('.db');if(b)b.scrollTop=keep}}else{dr.hidden=true;dr.innerHTML=''}
-  bindMap();tick();
+  bindMap();tick();initLmap();
   document.querySelectorAll('image[data-tile]').forEach(im=>im.addEventListener('load',()=>{const w=im.closest('.mapwrap,.minimap');if(w)w.classList.add('tiles-on')},{once:true}));
 }
 const ADMIN_PAGES=['dashboard','stations','users','reports'];
@@ -1095,7 +1129,7 @@ document.addEventListener('mouseout',e=>{const box=e.target.closest('[data-chart
 document.addEventListener('click',e=>{
   if(e.target.closest('#minimap')){const svg=$('#minimap'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const fd=new FormData(svg.closest('form'));
     const lat=+unmy(p.y).toFixed(5),lng=+unmx(p.x).toFixed(5),area=val(fd,'location');
-    Object.assign(ui.drawer,{name:val(fd,'name'),address:val(fd,'address'),location:(!area||ui.drawer.autoArea===area)?(ui.drawer.autoArea=nearestArea(lat,lng)):area,lng,lat});render();return}
+    Object.assign(ui.drawer,{name:val(fd,'name'),address:val(fd,'address'),location:area,lng,lat});render();return}
   if(e.target.id==='drawer'){ui.drawer=null;render();return}
   if(e.target.id==='modal'){mclose();return}
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
