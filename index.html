@@ -317,7 +317,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .ubar i{display:block;height:100%;background:var(--brand);border-radius:99px}
 .hbars .hr{display:grid;grid-template-columns:160px 1fr 60px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
 .minimap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);height:340px;margin-top:12px;cursor:crosshair;background:#eef0f3}
-.minimap svg{width:100%;height:100%;display:block}
+.minimap>svg{width:100%;height:100%;display:block}
 /* drawer, modal, toast */
 #drawer{position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end;background:rgba(15,27,36,.32)}
 #drawer[hidden]{display:none}
@@ -400,6 +400,7 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 .coord{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--ink2);background:var(--sunk);border-radius:10px;padding:9px 12px}.coord .ic{color:var(--brand)}
 #lmap{position:absolute;inset:0;cursor:crosshair}#lmap .leaflet-container{font-family:inherit}
 .lpin{background:none;border:0}.minimap .leaflet-control-zoom a{width:34px;height:34px;line-height:34px}
+.minimap .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75);padding:1px 6px;color:#6b7480}.minimap .leaflet-control-attribution a{color:inherit}
 </style>
 </head>
 <body>
@@ -1053,7 +1054,7 @@ function initLmap(){
   const el=document.getElementById('lmap');if(!el||!window.L)return;
   const d=ui.drawer,lat=+el.dataset.lat,lng=+el.dataset.lng,isNew=d.t==='newstation'&&d.lat==null;
   const v=d.lv||{lat,lng,z:isNew?11:16};
-  const map=L.map(el,{zoomControl:true,attributionControl:true}).setView([v.lat,v.lng],v.z);
+  const map=L.map(el,{zoomControl:true,attributionControl:true}).setView([v.lat,v.lng],v.z);map.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const s=d.t==='station'?station(d.id):null;
   S.stations.filter(x=>!s||x.stationID!==s.stationID).forEach(x=>L.circleMarker([x.lat,x.lng],{radius:6,color:'#fff',weight:2,fillColor:'#6b7480',fillOpacity:1}).bindTooltip(x.name).addTo(map));
