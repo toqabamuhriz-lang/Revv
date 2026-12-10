@@ -314,7 +314,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .ubar{height:6px;border-radius:99px;background:var(--gray1);overflow:hidden;margin-top:6px}
 .ubar i{display:block;height:100%;background:var(--brand);border-radius:99px}
 .hbars .hr{display:grid;grid-template-columns:160px 1fr 60px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
-.minimap{border-radius:12px;overflow:hidden;border:1px solid var(--line);height:200px;margin-top:6px;cursor:crosshair}
+.minimap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);height:340px;margin-top:12px;cursor:crosshair;background:#eef0f3}
 .minimap svg{width:100%;height:100%;display:block}
 /* drawer, modal, toast */
 #drawer{position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end;background:rgba(15,27,36,.32)}
@@ -390,6 +390,12 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 .chgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.chgrid .in{margin-top:6px}@media(max-width:700px){.chgrid{grid-template-columns:1fr 1fr}}
 .in.ro{background:var(--sunk);color:var(--ink2);cursor:default}.in.ro:focus{box-shadow:none;border-color:var(--line)}
 .sdl dt{display:flex;align-items:center;gap:8px}.sdl dt .ic{color:var(--ink3)}
+.fsec{border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;background:#fff}
+.fsh{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}.fsh h3{font-size:16px}
+.fsn{width:28px;height:28px;border-radius:9px;background:var(--brand1);color:var(--brand7);display:grid;place-items:center;font-weight:800;font-size:13.5px;flex:none}
+.mmctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.14);overflow:hidden}
+.mmctl button{width:34px;height:34px;border:0;background:#fff;display:grid;place-items:center;color:var(--ink);cursor:pointer}.mmctl button+button{border-top:1px solid var(--line2)}.mmctl button:hover{background:var(--sunk)}
+.coord{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--ink2);background:var(--sunk);border-radius:10px;padding:9px 12px}.coord .ic{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -587,7 +593,9 @@ function tileLayer(){const x0=Math.floor(wx(MAP.lng0)/256)-1,x1=Math.floor(wx(MA
 const PT=(lat,lng)=>`${mx(lng).toFixed(1)} ${my(lat).toFixed(1)}`;
 const PATH=pts=>'M'+pts.map(p=>PT(p[0],p[1])).join(' L');
 const CURVE=pts=>{const q=pts.map(p=>[mx(p[1]),my(p[0])]);let d=`M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`}const l=q[q.length-1];return d+` L${l[0].toFixed(1)} ${l[1].toFixed(1)}`};
+const DISTRICTS=[['Al Olaya',24.700,46.672],['Al Wurud',24.722,46.646],['Al Aqiq',24.744,46.630],['Hittin',24.770,46.595],['Al Malqa',24.808,46.612],['Al Yasmin',24.817,46.642],['Al Narjis',24.855,46.680],['Qurtubah',24.797,46.745],['Al Rawdah',24.720,46.770],['Al Naseem',24.722,46.835],['Al Sulimaniyah',24.708,46.708],['Al Malaz',24.651,46.733],['Al Murabba',24.645,46.706],['Al Suwaidi',24.587,46.640],['Al Shifa',24.551,46.705],['Al Aziziyah',24.585,46.780],['Diriyah',24.724,46.575],['Al Rimal',24.880,46.810]];
 let MAPBASE=null;
+const nearestArea=(lat,lng)=>{let b=null,bd=1e9;for(const d of DISTRICTS){const x=(d[1]-lat)**2+((d[2]-lng)*0.91)**2;if(x<bd){bd=x;b=d[0]}}return b};
 function mapBase(){
   if(MAPBASE)return MAPBASE;
   const urban=CURVE([[24.925,46.585],[24.935,46.63],[24.915,46.665],[24.93,46.72],[24.905,46.76],[24.885,46.80],[24.86,46.835],[24.82,46.85],[24.79,46.88],[24.745,46.875],[24.715,46.895],[24.68,46.87],[24.645,46.875],[24.61,46.84],[24.585,46.80],[24.55,46.79],[24.525,46.745],[24.53,46.70],[24.515,46.665],[24.54,46.625],[24.575,46.60],[24.60,46.56],[24.645,46.545],[24.675,46.515],[24.715,46.53],[24.755,46.515],[24.79,46.54],[24.83,46.535],[24.865,46.56],[24.90,46.555],[24.925,46.585]])+'Z';
@@ -595,7 +603,7 @@ function mapBase(){
   const roads=[[[24.96,46.615],[24.85,46.635],[24.78,46.652],[24.70,46.680],[24.62,46.715],[24.52,46.75]],[[24.70,46.50],[24.69,46.60],[24.678,46.70],[24.665,46.80],[24.65,46.92]],[[24.72,46.52],[24.728,46.62],[24.735,46.72],[24.745,46.86]],[[24.80,46.70],[24.88,46.70],[24.95,46.705]],[[24.70,46.78],[24.715,46.86],[24.73,46.98]],[[24.86,46.55],[24.85,46.65],[24.845,46.75],[24.84,46.85]],[[24.66,46.70],[24.58,46.72],[24.50,46.73]]];
   const minor=[[[24.93,46.66],[24.80,46.675],[24.70,46.70]],[[24.82,46.56],[24.82,46.80]],[[24.62,46.55],[24.63,46.85]],[[24.90,46.74],[24.62,46.80]],[[24.88,46.58],[24.60,46.62]]];
   const wadi=[[24.98,46.545],[24.88,46.56],[24.80,46.572],[24.745,46.575],[24.70,46.595],[24.65,46.625],[24.58,46.66],[24.50,46.685]];
-  const D=[['Al Olaya',24.700,46.672],['Al Wurud',24.722,46.646],['Al Aqiq',24.744,46.630],['Hittin',24.770,46.595],['Al Malqa',24.808,46.612],['Al Yasmin',24.817,46.642],['Al Narjis',24.855,46.680],['Qurtubah',24.797,46.745],['Al Rawdah',24.720,46.770],['Al Naseem',24.722,46.835],['Al Sulimaniyah',24.708,46.708],['Al Malaz',24.651,46.733],['Al Murabba',24.645,46.706],['Al Suwaidi',24.587,46.640],['Al Shifa',24.551,46.705],['Al Aziziyah',24.585,46.780],['Diriyah',24.724,46.575],['Al Rimal',24.880,46.810]];
+  const D=DISTRICTS;
   const cx0=mx(46.68),cy0=my(24.72),G=[];
   for(let k=-1400;k<=1400;k+=15){G.push(`M${cx0+k} ${cy0-1400}V${cy0+1400}`);G.push(`M${cx0-1400} ${cy0+k}H${cx0+1400}`)}
   const G2=[];for(let k=-1400;k<=1400;k+=75){G2.push(`M${cx0+k} ${cy0-1400}V${cy0+1400}`);G2.push(`M${cx0-1400} ${cy0+k}H${cx0+1400}`)}
@@ -1002,10 +1010,14 @@ function drawerHtml(){
     ${r.status==='Released'?`<div class="banner warn" style="margin-top:18px">${ic('info',18)}<span>No check-in by ${fT(r.startTime+GRACE)}, so the booking was released. Payments for released bookings are not refunded.</span></div>`:''}</div></div>`}
   if(d.t==='station'||d.t==='newstation'){const s=d.t==='station'?station(d.id):null,cs=s?S.chargers.filter(c=>c.stationID===s.stationID):[],lat=d.lat??(s?s.lat:24.72),lng=d.lng??(s?s.lng:46.66);
     return `<div class="dpanel wide"><div class="dh"><div><h2>${s?esc(s.name):'Add a station'}</h2><p class="sm muted" style="margin-top:3px">${s?esc(s.address):'Enter the details, then place the station on the map.'}</p></div><button class="btn ghost icon" data-act="dclose" aria-label="Close">${ic('x',20)}</button></div>
-    <div class="db stack"><form data-form="station" class="stack" novalidate>${d.err?`<div class="banner err">${ic('alert',18)}<span>${esc(d.err)}</span></div>`:''}
-    <div class="payform"><label class="f full">Station name<input class="in" name="name" value="${esc(d.name??(s?s.name:''))}" placeholder="Revv Al Yasmin"></label><label class="f">Address<input class="in" name="address" value="${esc(d.address??(s?s.address:''))}"></label><label class="f">Area<input class="in" name="location" value="${esc(d.location??(s?s.location:''))}"></label></div>
-    <div><label class="f">Location on map</label><div class="minimap"><svg id="minimap" viewBox="0 0 ${MAP.w} ${MAP.h}" preserveAspectRatio="xMidYMid slice">${mapBase()}${S.stations.filter(x=>!s||x.stationID!==s.stationID).map(x=>`<circle cx="${mx(x.lng)}" cy="${my(x.lat)}" r="9" fill="#8a94a3" stroke="#fff" stroke-width="3"/>`).join('')}<g transform="translate(${mx(lng)} ${my(lat)}) scale(1.6)"><path d="M0 0 C -6 -10, -19 -16, -19 -28 A 19 19 0 1 1 19 -28 C 19 -16, 6 -10, 0 0z" fill="#1e5eff" stroke="#fff" stroke-width="2.5"/><circle cy="-28" r="6" fill="#fff"/></g></svg></div><div class="hint">Click the map to place the station. ${lat.toFixed(4)}, ${lng.toFixed(4)}</div><input type="hidden" name="lat" value="${lat}"><input type="hidden" name="lng" value="${lng}"></div>
-    <div class="row" style="justify-content:flex-end"><button class="btn pri">${s?'Save station details':'Add station'}</button></div></form>
+    <div class="db stack"><form data-form="station" class="stack" style="--gap:22px" novalidate>${d.err?`<div class="banner err">${ic('alert',18)}<span>${esc(d.err)}</span></div>`:''}
+    <section class="fsec"><div class="fsh"><span class="fsn">1</span><div><h3>Station details</h3><p class="xs muted">The name drivers see in the app.</p></div></div>
+    <div class="payform"><label class="f full">Station name<input class="in" name="name" value="${esc(d.name??(s?s.name:''))}" placeholder="e.g. Revv Al Yasmin"></label><label class="f">Street address<input class="in" name="address" value="${esc(d.address??(s?s.address:''))}" placeholder="e.g. Anas Ibn Malik Rd"></label><label class="f">Area<input class="in" name="location" value="${esc(d.location??(s?s.location:''))}" placeholder="Filled from the map"></label></div></section>
+    <section class="fsec"><div class="fsh"><span class="fsn">2</span><div><h3>Location</h3><p class="xs muted">Zoom in, then click the exact spot. Grey dots are existing stations.</p></div></div>
+    ${minimapHtml(d,lat,lng,s)}
+    <div class="coord">${ic('pin',16)}<span><b>${esc((d.location??(s?s.location:''))||nearestArea(lat,lng)||'Riyadh')}</b> · ${lat.toFixed(5)}, ${lng.toFixed(5)}</span></div>
+    <input type="hidden" name="lat" value="${lat}"><input type="hidden" name="lng" value="${lng}"></section>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri lg">${s?'Save station details':'Add station'}</button></div></form>
     ${s?`<hr class="sep"><div class="row between"><h3>Chargers</h3><span class="xs faint">Reserved and Charging are set from bookings automatically.</span></div>
     <div class="card" style="overflow:hidden;margin-top:12px"><div class="tw"><table class="tbl"><thead><tr><th>Charger</th><th>Type</th><th class="num">Price / min</th><th>Status</th><th>In service</th></tr></thead><tbody>
     ${cs.map(c=>{const st=chargerStatus(c);return `<tr><td><b>#${c.chargerID}</b></td><td>${c.connectorType}, ${c.chargerType} ${c.powerKw} kW</td><td class="num">${c.pricePerMinute.toFixed(2)} SAR</td><td>${badge(st)}</td><td><button class="switch ${c.outOfService?'':'on'}" data-act="oos" data-id="${c.chargerID}" aria-label="In service"></button></td></tr>`}).join('')||'<tr><td colspan="5" class="muted">No chargers yet.</td></tr>'}</tbody></table></div></div>
@@ -1024,6 +1036,14 @@ function chAuto(t){const cf=t.closest&&t.closest('form[data-form=charger]');if(!
 const suggestPrice=(type,kw)=>{kw=+kw||0;const p=type==='AC'||kw<=60?kw*0.65/60:Math.min(kw,250)*0.70/60;return p>=.5?Math.round(p*20)/20:Math.max(.05,Math.round(p*100)/100)};
 const CONN_DEF={'CCS2':['DC',[60,120,150,350],120],'Type 2':['AC',[7,11,22],22],'CHAdeMO':['DC',[50],50],'GB/T':['DC',[60,120],60]};
 const kwOpts=(conn,sel)=>CONN_DEF[conn][1].map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k} kW</option>`).join('');
+function minimapHtml(d,lat,lng,s){
+  if(!d.mm)d.mm={cx:mx(lng),cy:my(lat),z:s?3:1.4};
+  const m=d.mm,vw=MAP.w/m.z,vh=MAP.h/m.z,k=1/m.z;
+  return `<div class="minimap"><svg id="minimap" viewBox="${m.cx-vw/2} ${m.cy-vh/2} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice">${mapBase()}
+  ${S.stations.filter(x=>!s||x.stationID!==s.stationID).map(x=>`<circle cx="${mx(x.lng)}" cy="${my(x.lat)}" r="${8*k}" fill="#6b7480" stroke="#fff" stroke-width="${3*k}"><title>${esc(x.name)}</title></circle>`).join('')}
+  <g transform="translate(${mx(lng)} ${my(lat)}) scale(${1.25*k})" style="pointer-events:none"><ellipse cx="0" cy="1" rx="8" ry="3" fill="rgba(0,0,0,.25)"/><path d="M0 0 C -6 -10, -19 -16, -19 -28 A 19 19 0 1 1 19 -28 C 19 -16, 6 -10, 0 0z" fill="#1e5eff" stroke="#fff" stroke-width="2.5"/><circle cy="-28" r="6" fill="#fff"/></g></svg>
+  <div class="mmctl"><button type="button" data-act="mmzoom" data-d="1" aria-label="Zoom in">${ic('plus',16)}</button><button type="button" data-act="mmzoom" data-d="-1" aria-label="Zoom out">${ic('minus',16)}</button><button type="button" data-act="mmpin" aria-label="Center on the pin" title="Center on the pin">${ic('locate',16)}</button></div></div>`;
+}
 function chargerFields(){const d=CONN_DEF.CCS2;return `<div class="chgrid">
  <label class="f">Connector<select class="in" name="conn">${CONNS.map(x=>`<option ${x==='CCS2'?'selected':''}>${x}</option>`).join('')}</select></label>
  <label class="f">Current<input class="in ro" name="type" value="${d[0]}" readonly tabindex="-1" title="Set by the connector type"></label>
@@ -1073,8 +1093,9 @@ document.addEventListener('mousemove',e=>{const box=e.target.closest('[data-char
   tip.style.opacity=1});
 document.addEventListener('mouseout',e=>{const box=e.target.closest('[data-chart]');if(box&&!box.contains(e.relatedTarget)){const t=box.querySelector('.tip');if(t)t.style.opacity=0;box.querySelectorAll('[data-dot],[data-vl]').forEach(x=>x.setAttribute('opacity',0));box.querySelectorAll('[data-bar]').forEach(b=>b.setAttribute('opacity',1))}});
 document.addEventListener('click',e=>{
-  if(e.target.closest('#minimap')){const svg=$('#minimap'),r=svg.getBoundingClientRect(),sc=Math.max(MAP.w/r.width,MAP.h/r.height),ox=(r.width*sc-MAP.w)/2,oy=(r.height*sc-MAP.h)/2;const fd=new FormData(svg.closest('form'));
-    Object.assign(ui.drawer,{name:val(fd,'name'),address:val(fd,'address'),location:val(fd,'location'),lng:+unmx((e.clientX-r.left)*sc-ox).toFixed(5),lat:+unmy((e.clientY-r.top)*sc-oy).toFixed(5)});render();return}
+  if(e.target.closest('#minimap')){const svg=$('#minimap'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const fd=new FormData(svg.closest('form'));
+    const lat=+unmy(p.y).toFixed(5),lng=+unmx(p.x).toFixed(5),area=val(fd,'location');
+    Object.assign(ui.drawer,{name:val(fd,'name'),address:val(fd,'address'),location:(!area||ui.drawer.autoArea===area)?(ui.drawer.autoArea=nearestArea(lat,lng)):area,lng,lat});render();return}
   if(e.target.id==='drawer'){ui.drawer=null;render();return}
   if(e.target.id==='modal'){mclose();return}
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
@@ -1094,6 +1115,8 @@ document.addEventListener('click',e=>{
   case 'ftog':ui.f[b.dataset.k]=!ui.f[b.dataset.k];render();break;
   case 'sel':{ui.sel=id?+id:null;if(ui.sel)ui.mapFull=false;const s=ui.sel&&station(ui.sel);render();if(s)flyTo(mx(s.lng),my(s.lat)-40,Math.max(ui.map.z,1.6));const sd=$('.side');if(sd)sd.scrollTop=0;break}
   case 'zoom':ui.map.z=Math.min(3.5,Math.max(.8,ui.map.z*(+b.dataset.d>0?1.3:1/1.3)));applyMap();break;
+  case 'mmzoom':{const d=ui.drawer,f=$('form[data-form=station]');if(f){const fd=new FormData(f);Object.assign(d,{name:val(fd,'name'),address:val(fd,'address'),location:val(fd,'location')})}d.mm.z=Math.min(4,Math.max(1,d.mm.z*(+b.dataset.d>0?1.6:1/1.6)));render();break}
+  case 'mmpin':{const d=ui.drawer,s=d.t==='station'?station(d.id):null,lat=d.lat??(s?s.lat:24.72),lng=d.lng??(s?s.lng:46.66);d.mm.cx=mx(lng);d.mm.cy=my(lat);d.mm.z=Math.max(d.mm.z,3);render();break}
   case 'mapfull':ui.mapFull=!ui.mapFull;render();break;
   case 'locate':flyTo(mx(HOME.lng),my(HOME.lat),1.5);break;
   case 'book':{const c=charger(+id),v=myVehicles().find(x=>x.connectorType===c.connectorType),d0=dayStart(now());ui.book={chargerID:+id,vehicleID:v.vehicleID,day:d0,start:null,duration:60,step:1};const first=slotsFor(ui.book).find(s=>!s.busy);if(first)ui.book.start=first.x;else{ui.book.day=d0+DAY;const f2=slotsFor(ui.book).find(s=>!s.busy);ui.book.start=f2?f2.x:null}go('book');break}
