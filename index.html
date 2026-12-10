@@ -582,8 +582,8 @@ const MAP={lat0:24.98,lat1:24.50,lng0:46.42,lng1:47.02,w:1040};MAP.k=MAP.w/(wx(M
 const mx=lng=>(wx(lng)-wx(MAP.lng0))*MAP.k, my=lat=>(wy(lat)-wy(MAP.lat0))*MAP.k;
 const unmx=x=>(x/MAP.k+wx(MAP.lng0))/WS*360-180, unmy=y=>{const n=Math.PI-2*Math.PI*(y/MAP.k+wy(MAP.lat0))/WS;return 180/Math.PI*Math.atan(Math.sinh(n))};
 function tileLayer(){const x0=Math.floor(wx(MAP.lng0)/256)-1,x1=Math.floor(wx(MAP.lng1)/256)+1,y0=Math.floor(wy(MAP.lat0)/256)-1,y1=Math.floor(wy(MAP.lat1)/256)+1,s=256*MAP.k,o=[];
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)o.push(`<image data-tile href="https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${TZ}/${x}/${y}@2x.png" x="${((x*256-wx(MAP.lng0))*MAP.k).toFixed(2)}" y="${((y*256-wy(MAP.lat0))*MAP.k).toFixed(2)}" width="${(s+.4).toFixed(2)}" height="${(s+.4).toFixed(2)}" preserveAspectRatio="none"/>`);
-  return `<g class="tiles">${o.join('')}</g>`}
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)o.push(`<image data-tile href="https://tile.openstreetmap.org/${TZ}/${x}/${y}.png" x="${((x*256-wx(MAP.lng0))*MAP.k).toFixed(2)}" y="${((y*256-wy(MAP.lat0))*MAP.k).toFixed(2)}" width="${(s+.4).toFixed(2)}" height="${(s+.4).toFixed(2)}" preserveAspectRatio="none"/>`);
+  return `<g class="tiles" style="filter:saturate(.8)">${o.join('')}</g>`}
 const PT=(lat,lng)=>`${mx(lng).toFixed(1)} ${my(lat).toFixed(1)}`;
 const PATH=pts=>'M'+pts.map(p=>PT(p[0],p[1])).join(' L');
 const CURVE=pts=>{const q=pts.map(p=>[mx(p[1]),my(p[0])]);let d=`M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`}const l=q[q.length-1];return d+` L${l[0].toFixed(1)} ${l[1].toFixed(1)}`};
@@ -684,7 +684,7 @@ function findPage(){
   return `<div class="finder ${ui.mapFull?'full':''}"><aside class="side">${ui.sel&&station(ui.sel)?stationPanel(L):listPanel(L)}</aside>
   <section class="mapwrap">${mapSvg(L)}
   <div class="mapctl"><div class="grp"><button data-act="zoom" data-d="1" aria-label="Zoom in">${ic('plus',16)}</button><button data-act="zoom" data-d="-1" aria-label="Zoom out">${ic('minus',16)}</button></div><div class="grp"><button data-act="locate" aria-label="Center on my location" title="My location">${ic('locate',16)}</button></div><div class="grp"><button data-act="mapfull" aria-label="${ui.mapFull?'Show list':'Expand map'}" title="${ui.mapFull?'Show list':'Expand map'}">${ic(ui.mapFull?'shrink':'expand',16)}</button></div></div>
-  <div class="maplegend"><span><i style="background:#1e5eff"></i>Free chargers</span><span><i style="background:#d9870f"></i>All busy</span><span><i style="background:#06b6d4"></i>You</span></div><div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></div></section></div>`;
+  <div class="maplegend"><span><i style="background:#1e5eff"></i>Free chargers</span><span><i style="background:#d9870f"></i>All busy</span><span><i style="background:#06b6d4"></i>You</span></div><div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div></section></div>`;
 }
 function listPanel(L){
   const f=ui.f,mc=myConns();
