@@ -411,7 +411,7 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 <script>
 'use strict';
 const MIN=6e4,H=36e5,DAY=864e5,GRACE=15*MIN,EARLY=10*MIN;
-const HOME={lat:24.7136,lng:46.6753};
+const DEF_HOME={lat:24.7136,lng:46.6753},HOME={...DEF_HOME},LOC={state:'idle'};
 const CONNS=['CCS2','Type 2','CHAdeMO','GB/T'];
 const KEY='revv-release-12';
 let S=null;
@@ -1096,9 +1096,21 @@ function render(){
   const dr=$('#drawer'),dh=drawerHtml();
   if(dh){const keep=dr.hidden?null:dr.querySelector('.db')?.scrollTop;dr.innerHTML=dh;dr.hidden=false;const p=dr.querySelector('.dpanel');if(keep!=null&&p){p.style.animation='none';const b=dr.querySelector('.db');if(b)b.scrollTop=keep}}else{dr.hidden=true;dr.innerHTML=''}
   bindMap();tick();initLmap();
+  if(u&&u.kind==='driver'&&ui.page==='find')askLocation(false);
   document.querySelectorAll('image[data-tile]').forEach(im=>im.addEventListener('load',()=>{const w=im.closest('.mapwrap,.minimap');if(w)w.classList.add('tiles-on')},{once:true}));
 }
 const ADMIN_PAGES=['dashboard','stations','users','reports'];
+function askLocation(force){
+  if(LOC.state==='asking'||(!force&&LOC.state!=='idle'))return;
+  const fallback=m=>{LOC.state='default';Object.assign(HOME,DEF_HOME);toast(m,'pin');if(me()&&ui.page==='find')render()};
+  if(!navigator.geolocation){fallback('Location is not available. Distances are measured from central Riyadh.');return}
+  LOC.state='asking';
+  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;
+    if(la<24.50||la>24.98||ln<46.42||ln>47.02){fallback('You are outside Riyadh, so distances are measured from central Riyadh.');return}
+    LOC.state='real';HOME.lat=la;HOME.lng=ln;toast('Showing chargers near your location.','pin');
+    if(me()&&ui.page==='find'){render();flyTo(mx(HOME.lng),my(HOME.lat),1.5)}},
+   ()=>fallback('Location not shared. Distances are measured from central Riyadh.'),{enableHighAccuracy:true,timeout:10000,maximumAge:300000});
+}
 const go=p=>{try{history.replaceState(null,'','#'+p)}catch(e){}ui.page=p;ui.pop=null;ui.drawer=null;render();window.scrollTo(0,0)};
 function tick(){
   const t=now();
@@ -1153,7 +1165,7 @@ document.addEventListener('click',e=>{
   case 'mmzoom':{const d=ui.drawer,f=$('form[data-form=station]');if(f){const fd=new FormData(f);Object.assign(d,{name:val(fd,'name'),address:val(fd,'address'),location:val(fd,'location')})}d.mm.z=Math.min(4,Math.max(1,d.mm.z*(+b.dataset.d>0?1.6:1/1.6)));render();break}
   case 'mmpin':{const d=ui.drawer,s=d.t==='station'?station(d.id):null,lat=d.lat??(s?s.lat:24.72),lng=d.lng??(s?s.lng:46.66);d.mm.cx=mx(lng);d.mm.cy=my(lat);d.mm.z=Math.max(d.mm.z,3);render();break}
   case 'mapfull':ui.mapFull=!ui.mapFull;render();break;
-  case 'locate':flyTo(mx(HOME.lng),my(HOME.lat),1.5);break;
+  case 'locate':if(LOC.state!=='real')askLocation(true);flyTo(mx(HOME.lng),my(HOME.lat),1.5);break;
   case 'book':{const c=charger(+id),v=myVehicles().find(x=>x.connectorType===c.connectorType),d0=dayStart(now());ui.book={chargerID:+id,vehicleID:v.vehicleID,day:d0,start:null,duration:60,step:1};const first=slotsFor(ui.book).find(s=>!s.busy);if(first)ui.book.start=first.x;else{ui.book.day=d0+DAY;const f2=slotsFor(ui.book).find(s=>!s.busy);ui.book.start=f2?f2.x:null}go('book');break}
   case 'bexit':{const sid=charger(ui.book.chargerID).stationID;ui.book=null;ui.sel=sid;go('find');break}
   case 'bveh':ui.book.vehicleID=+id;render();break;
